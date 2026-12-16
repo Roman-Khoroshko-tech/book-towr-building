@@ -11,7 +11,7 @@ const url = origin + prefix
 let browser
 try {
   browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
-  for (const [width, height] of [[320,568], [740,360]]) {
+  for (const [width, height] of [[320,568], [740,360], [480,320]]) {
     const ctx = await browser.newContext({
       viewport: {width, height}, isMobile: true, hasTouch: true, deviceScaleFactor: 2,
       reducedMotion: width > height ? 'reduce' : 'no-preference',
@@ -83,6 +83,10 @@ try {
     assert.match(await text('.pause .mode'), /Щоденний виклик/)
     await action('home')
     assert.equal(await text('#best'), score)
+    const record = await page.locator('.record').boundingBox()
+    const heading = await page.locator('h1').boundingBox()
+    assert.ok(record.y + record.height <= heading.y || record.x + record.width <= heading.x,
+      'Рекорд має залишатися поза заголовком')
     await tap('#collection')
     await tap('[data-id=antique]')
     await tap('[data-id=hanger]')
@@ -107,6 +111,14 @@ try {
       document.dispatchEvent(new Event('visibilitychange'))
     })
     assert.ok(await visible('section.pause'), 'Пауза при приховуванні')
+    await action('resume')
+    assert.equal(await hearts(), 3)
+    const session = await ctx.newCDPSession(page)
+    await session.send('Emulation.setFocusEmulationEnabled', {enabled:false})
+    const other = await ctx.newPage()
+    await other.bringToFront()
+    await page.bringToFront()
+    assert.ok(await visible('section.pause'), 'Пауза при переході на іншу вкладку')
     await action('resume')
     assert.equal(await hearts(), 3)
     assert.deepEqual(errors, [])

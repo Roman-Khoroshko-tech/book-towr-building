@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Книжкова вежа Руськи",
+  "short_name": "Книжкова вежа",
+  "description": "Складайте книжки в чарівну вежу від затишної кімнати до зоряного неба.",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#462425",
+  "background_color": "#462425",
+  "icons": [
+    {"src": "./art/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "./art/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "./art/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -167,6 +167,7 @@ h1 em::after { transform: scaleX(-1); }
 #start::after { left: auto; right: 6%; }
 #home #start svg { width: .91em; filter: drop-shadow(0 2px 0 #982813); }
 #home #collection { width: 78%; min-height: clamp(46px, 6dvh, 58px); }
+#glints { pointer-events: none; }
 #glints i {
   position: absolute;
   width: clamp(7px, 1.5vmin, 15px);
@@ -216,6 +217,22 @@ h1 em::after { transform: scaleX(-1); }
 @media (max-height: 420px) and (max-width: 650px) and (orientation: landscape) {
   #home .mode { font-size: 13px; }
   #home .record { font-size: 15px; padding-inline: 8px; }
+  #home #start { font-size: min(3.3vw, 18px); }
+  #home #collection { font-size: min(3vw, 16px); }
+  h1 { font-size: min(8.5dvh, 5vw); }
+}
+@media (max-width: 355px), (max-width: 720px) and (orientation: landscape) {
+  #home .record span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+@media (max-width: 310px) {
+  #home #start { font-size: 21px; }
+  #home .mode { font-size: 14px; }
 }
 @media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4) {
   h1 { top: 19%; font-size: min(7dvh, 8vw); }

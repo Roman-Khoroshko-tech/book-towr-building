@@ -1,0 +1,4 @@
+# Контрольні суми PWA мають збігатися на Windows і GitHub Pages.
+docs/** text=auto eol=lf
+*.png binary
+*.webp binary

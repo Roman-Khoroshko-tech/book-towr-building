@@ -147,6 +147,7 @@ document.addEventListener('visibilitychange', () => {
   else if (screen === 'home') refreshMenu()
 })
 window.addEventListener('pagehide', pause)
+window.addEventListener('blur', pause)
 window.addEventListener('resize', () => {
   if (screen === 'pause' || screen === 'results') draw()
 })
@@ -166,3 +167,8 @@ for (let i = 0; i < 30; i++) {
   byId('glints').append(star)
 }
 show('home')
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+    .catch(error => console.warn('Офлайн-режим недоступний', error))
+}
