@@ -1,6 +1,15 @@
 # План «Книжкової вежі»
 
-**Поточний стан:** створено структуру проєкту, статичну стартову сторінку й план перевірок. Розробка гри починається з ігрового циклу.
+**Поточний стан** — початкові файли збережено в локальній гілці main. Розпочато роботу над ігровим циклом.
+
+## Розподіл і контракт першої версії
+
+- Рушій і тести — `docs/config.js`, `docs/engine.js`, `tests/engine.test.mjs`. Чистий щодо браузера API `createGame({mode, date, seed})`, `drop(game)` (повертає boolean), `step(game, seconds)` змінює стан на місці. `date` у форматі YYYY-MM-DD UTC. Режими `endless`, `cozy` (повільніший), `daily` (однакові умови дня). Три втрати в усіх режимах.
+- Стан `game` містить `mode, date, phase, time, phaseTime, score, height, streak, losses, wobble, location, stack, base, active, events`. Час у секундах, хиткість 0…1, локація 0…4, фази `swing, fall, settle, miss, over`. Події в черзі `{type}` із типами `drop, land, perfect, miss, slip, over`. Координати кожної книжки та основи `{x,y,w,h}` — центр по горизонталі, низ по вертикалі, вісь Y вгору, початок по центру поверхні стола. `active.vx` задає напрям. Видимий верх — `stack.at(-1) ?? base`. Після посадки активна книжка відсутня до нового ходу. Ширина видимого поля 400 одиниць, камера стежить за опорою, траєкторія відносно неї. Висоту підвісу на екрані адаптує рендерер за прогресом падіння.
+- Графіка — `docs/render.js` і `docs/scenes.js`. `createRenderer(canvas)` повертає `{draw(game, styles, reducedMotion), effect(event, game)}`. `drawPreview(canvas, kind, id)` для колекції. Стилі `{book, hanger}`, книжки `classic, antique, fantasy, noir`, підвіси `rope, ribbon, robot, web`.
+- Інтерфейс і платформа — `docs/ui.js`, `docs/style.css`, `docs/audio.js`, `docs/storage.js`. `createUI(root, actions)` повертає `{show(screen, model), update(game)}`. Екрани `home, play, pause, results, collection, settings`. Модель `{game, profile, mode, unlocks, record, newRecord}`. Дії `start(mode), pause(), resume(), home(), show(screen), select(kind,id), sound()`. Звук і збереження працюють локально.
+- Головний агент — точка входу, Canvas і ввід на полі, координація станів, оформлення головного екрана, інтеграція платформи й PWA, документація, Git і перевірки. Після інтеграції — окремий огляд субагентом.
+- За уточненням власника персонаж, його гардероб і катсцени відкладено. У центрі меню — книжки. Три режими узгоджено з README та критеріями приймання PROMPT.md.
 
 | Етап | Стан | Що має працювати |
 | --- | --- | --- |
