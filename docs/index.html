@@ -3,13 +3,62 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Книжкова вежа</title>
+    <meta name="theme-color" content="#462425">
+    <meta name="description" content="Скидайте книжки з підвісу й будуйте вежу від затишної кімнати до зоряного неба.">
+    <title>Книжкова вежа Руськи</title>
+    <link rel="icon" href="./art/icon-192.png">
+    <link rel="apple-touch-icon" href="./art/icon-180.png">
     <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./home.css">
+    <script type="module" src="./main.js"></script>
   </head>
   <body>
     <main>
-      <h1>Книжкова вежа</h1>
-      <p>Браузерна гра про вежу з книжок. Гра в розробці.</p>
+      <canvas id="field" hidden tabindex="-1" aria-label="Ігрове поле. Торкніться або натисніть пробіл, щоб скинути книжку"></canvas>
+      <section id="home" aria-label="Головне меню">
+        <div class="bar">
+          <div class="record">
+            <svg aria-hidden="true" viewBox="0 0 32 32" fill="#f8ae32" stroke="#773810" stroke-width="1.6">
+              <path d="M8 6H2q0 11 10 11m12-11h6q0 11-10 11" fill="none" stroke-width="3"/>
+              <path d="M7 3h18c0 10-2 14-7 16v5l6 2v3H8v-3l6-2v-5C9 17 7 13 7 3Z"/>
+              <path d="m16 5 1.5 3 3.5.5-2.5 2.4.6 3.5-3.1-1.6-3.1 1.6.6-3.5L11 8.5l3.5-.5Z" fill="#fff8c2" stroke="none"/>
+            </svg>
+            Рекорд <b id="best">0</b>
+          </div>
+          <button id="sound" aria-label="Звукові ефекти" aria-pressed="true">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M2 9h4l6-5v16l-6-5H2Z" fill="currentColor"/>
+              <path class="waves" d="M16 9q3 3 0 6M19 5q6 7 0 14"/>
+              <path class="mute" d="m16 9 6 6m0-6-6 6"/>
+            </svg>
+          </button>
+          <button id="settings" aria-label="Налаштування">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M10 2h4l.7 2.6 1.5.7 2.4-1.2 2.8 3-1.3 2.3.5 1.2 2.4.6-.3 3.7-2.6.4-.9 1.5.9 2.4-3.2 2.3-2.1-1.5-1.3.3L12.4 23l-3.8-.6-.2-2.6-1.4-.9-2.5.7-2.1-3.3L4 14.2l-.2-1.5-2.4-1.2.8-3.8 2.7-.1 1-1.2-.5-2.5L8.6 2Z" fill="currentColor" stroke="none"/>
+              <circle cx="12" cy="12" r="4" fill="#ffedbc" stroke="none"/>
+            </svg>
+          </button>
+        </div>
+        <h1>Книжкова <span>вежа</span> <em>Руськи</em></h1>
+        <div id="glints" aria-hidden="true"></div>
+        <div class="controls">
+          <div class="mode" role="group" aria-label="Режим гри">
+            <button id="prev" aria-label="Попередній режим"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+            <span id="mode" aria-live="polite">Нескінченна вежа</span>
+            <button id="next" aria-label="Наступний режим"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <button id="start">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z"/></svg>
+            Почати гру
+          </button>
+          <button id="collection">
+            <svg aria-hidden="true" viewBox="0 0 26 24"><path d="M2 4q5-2 11 2 6-4 11-2v16q-5-2-11 1-6-3-11-1ZM13 6v15M6 9l3 1m-3 3 3 1m8-4 3-1m-3 5 3-1"/></svg>
+            Колекція
+          </button>
+        </div>
+      </section>
+      <div id="ui"></div>
+      <noscript>Увімкніть JavaScript, щоб почати гру.</noscript>
     </main>
   </body>
 </html>
