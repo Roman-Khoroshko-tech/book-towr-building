@@ -1,0 +1,34 @@
+:root {
+  color: #422b24;
+  background: #faf2e5;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  box-sizing: border-box;
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  padding: max(1.25rem, env(safe-area-inset-top))
+    max(1.25rem, env(safe-area-inset-right))
+    max(1.25rem, env(safe-area-inset-bottom))
+    max(1.25rem, env(safe-area-inset-left));
+  place-items: center;
+}
+
+main {
+  max-width: 31rem;
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(2rem, 9vw, 3.5rem);
+}
+
+p {
+  margin: 1rem 0 0;
+  line-height: 1.5;
+}

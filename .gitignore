@@ -1,0 +1,16 @@
+# Локальні налаштування редакторів і системні файли
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Залежності та журнали Node.js
+node_modules/
+*.log
+
+# Тимчасові файли й звіти перевірок
+*.tmp
+.cache/
+coverage/
+playwright-report/
+test-results/
