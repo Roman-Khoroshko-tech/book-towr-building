@@ -1,6 +1,6 @@
 import { rules } from './config.js'
 import { support } from './engine.js'
-import { createScene, box, oval, path, gradient, glow, sparkle } from './scenes.js'
+import { createScenery, box, oval, path, gradient, glow, sparkle } from './scenes.js'
 
 const ink = '#382034'
 const gold = '#ffdb80'
@@ -17,44 +17,43 @@ function book(ctx, { w, h, id }, style) {
   const [light, middle, dark] = palette[id % palette.length]
   const gilding = style === 'noir' ? '#d9ebf5' : style === 'fantasy' ? '#afffff' : gold
   const left = -w/2
-  const spine = left + w*.39
+  const right = w/2
   ctx.save()
   ctx.translate(0, -h/2)
-  // Палітурка з округлим корінцем, позолотою та зрізом сторінок праворуч.
+  // Дивимось на зріз спереду. Палітурка виступає з обох боків.
   box(ctx, left, -h/2, w, h, ink, 3)
-  box(ctx, left+1, 1-h/2, w-2, h-2, gradient(ctx, -h/2, h, middle, light, middle, middle, dark), 2)
-  box(ctx, spine, 3-h/2, w/2-spine-2, h-6, gradient(ctx, 3-h/2, h-6, '#bb7a51','#fff2c4','#e2aa73'), 1)
-  for (let y = 6-h/2; y < h/2-3; y += 2.6) {
-    box(ctx, spine+1, y, w/2-spine-5, .55, '#85421b7a')
+  box(ctx, left+1, 1-h/2, w-2, h-2, dark, 2)
+  const cut = h/2-4
+  const paper = style === 'antique' ? ['#98542e','#ffe1a1','#d49b4c']
+    : style === 'noir' ? ['#71647e','#fff4e5','#b2a7b9']
+    : ['#b8724f','#ffefc0','#fff7d7','#e9ab71']
+  box(ctx, left+2.5, -cut, w-5, cut*2, gradient(ctx, -cut, cut*2, ...paper), 1)
+  for (let y = 2-cut; y < cut; y += 2.4) {
+    box(ctx, left+3, y, w-6, .6, '#80472e83')
   }
-  box(ctx, left+2, 2-h/2, w-4, .85, light)
-  box(ctx, spine-2, 2-h/2, 3, h-4, dark, 1)
-  for (const x of [left+5, left+8, spine-9, spine-6]) {
-    box(ctx, x, 2-h/2, 1.4, h-4, gilding)
-  }
-  for (const y of [4-h/2, h/2-5]) {
-    box(ctx, left+10, y, spine-left-21, .7, gilding)
-  }
-  const x = (left + spine)/2
-  if (style === 'antique') {
-    oval(ctx, x, 0, 6, 5, gilding)
-    oval(ctx, x, 0, 4, 3, dark)
-    sparkle(ctx, x, 0, 3, gilding)
-    for (const dx of [left, spine-5]) {
-      for (const dy of [-h/2, h/2-4]) box(ctx, dx+1, dy+1, 4, 3, '#e69744', .8)
+  for (const y of [1-h/2, cut]) {
+    box(ctx, left+1, y, w-2, 3, gradient(ctx, y, 3, light, middle, dark), 1.5)
+    for (const x of [left+5, right-10]) {
+      box(ctx, x, y, 5, 2.7, gilding, .6)
     }
-  } else if (style === 'noir') {
-    oval(ctx, x, 0, 5, 5, gilding)
-    oval(ctx, x+2, -1, 4, 4, middle)
-  } else {
-    if (style === 'fantasy') glow(ctx, x, 0, 12, '#a2ffffcd')
-    sparkle(ctx, x, 0, h*.29, gilding)
-    for (const d of [-8,8]) sparkle(ctx, x+d, 0, 2.4, gilding)
   }
-  ctx.translate(w*.26, 0)
-  path(ctx, '#642639', [-4,-2,4,-2,4,h/2+8,0,h/2+5,-4,h/2+8])
-  path(ctx, style === 'fantasy' ? '#68ede1' : '#cd3240', [-3,-2,3,-2,3,h/2+6,0,h/2+3,-3,h/2+6])
-  box(ctx, -2, -2, .9, h/2+6, gold)
+  // Закладка виходить між сторінками. Тиснення лишається на її стрічці.
+  ctx.translate((id%2 ? -.26 : .26)*w, 0)
+  const ribbon = {classic:'#ba2c42', antique:'#723720', fantasy:'#3864bf', noir:'#212031'}[style]
+  const end = h/2 + 7
+  path(ctx, ink, [-6,-2,6,-2,6,end,0,end-3,-6,end])
+  path(ctx, ribbon, [-5,-1,5,-1,5,end-1.5,0,end-4,-5,end-1.5])
+  for (const x of [-4,3.3]) box(ctx,x,-1,.7,end-1,gilding)
+  if (style === 'antique') {
+    path(ctx, gilding, [0,1,3,6,0,11,-3,6])
+    path(ctx, dark, [0,4,1,6,0,8,-1,6])
+  } else if (style === 'noir') {
+    oval(ctx, 0, 6, 3.1, 3.4, gilding)
+    oval(ctx, 1.4, 5, 2.5, 2.9, ribbon)
+  } else {
+    if (style === 'fantasy') glow(ctx, 0, 6, 12, '#61ffffdb')
+    sparkle(ctx, 0, 6, 4.3, gilding)
+  }
   ctx.restore()
 }
 
@@ -228,9 +227,21 @@ function moving(ctx, game, styles, anchor, gap, reduced) {
   ctx.restore()
 }
 
+// Вісь опори, верхівка вежі й тло разом піднімаються під час осідання.
+// Розгойдування належить самій книжці, камера його не компенсує.
+export function cameraAt(game) {
+  const top = support(game)
+  const previous = game.stack.at(-2) ?? game.base
+  const t = game.phase === 'settle' ? game.phaseTime/rules.settleTime : 1
+  const follow = 1 - t*t*(3-2*t)
+  const cx = game.cameraX + ((previous.restX ?? 0)-game.cameraX)*follow
+  const cy = top.y + top.h*(1-follow)
+  return {cx, cy, follow, books:game.height-follow}
+}
+
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d',{alpha:false})
-  let scene, lastScene, location, changedAt, notice
+  let scenery, notice
 
   function effect(event, game) {
     if (['perfect','land','slip','miss'].includes(event.type)) {
@@ -250,32 +261,13 @@ export function createRenderer(canvas) {
       canvas.width = width
       canvas.height = height
     }
-    if (resized || location !== game.location) {
-      lastScene = !resized && location+1 === game.location ? scene : null
-      location = game.location
-      changedAt = game.time
-      scene = createScene(width,height,location)
-    }
+    if (resized || !scenery) scenery = createScenery(width,height)
 
-    // Зсув камери лише протягом осідання. До нового ходу вже є точна
-    // відповідність між ігровою віссю X та всіма видимими координатами.
     const top = support(game)
-    const previous = game.stack.at(-2) ?? game.base
-    const t = game.phase === 'settle' ? game.phaseTime/rules.settleTime : 1
-    const follow = 1 - t*t*(3-2*t)
-    const cx = game.cameraX + ((previous.restX ?? 0)-game.cameraX)*follow
-    const cy = top.y + top.h*(1-follow)
+    const {cx,cy,follow,books} = cameraAt(game)
     const drift = reducedMotion ? 0 : Math.sin(cx*.006)*width*.031
-    const lift = reducedMotion ? 0 : Math.sin(cy*.003)*height*.038
-    const left = Math.round((width-scene.width)/2 - drift)
-    const y = Math.round((height-scene.height)/2 + lift)
     ctx.resetTransform()
-    if (lastScene && !reducedMotion && game.time-changedAt < .65) {
-      ctx.drawImage(lastScene, left, y)
-      ctx.globalAlpha = (game.time-changedAt)/.65
-    } else lastScene = null
-    ctx.drawImage(scene, left, y)
-    ctx.globalAlpha = 1
+    scenery(ctx, books, drift)
 
     const hud = Math.min(90, h*.25)
     const scale = Math.min(w/400, (h-hud)/320)
@@ -301,19 +293,20 @@ export function createRenderer(canvas) {
     const recent = notice?.game === game ? notice.event : null
     const elapsed = recent ? game.time-notice.time : Infinity
     const start = Math.max(0, game.height - Math.ceil(depth/rules.minHeight) - 2)
+    const align = recent?.offset && !reducedMotion ? recent.offset*follow**2 : 0
     for (let i=start; i<game.height; i++) {
       const b = game.stack[i]
       if (cy-b.y-b.h > depth || Math.abs(b.x-cx) > w/scale/2+b.w/2) continue
-      const align = b === top && recent?.offset && !reducedMotion ? recent.offset*follow**2 : 0
       ctx.save()
-      ctx.translate(b.x-cx+align,cy-b.y)
+      ctx.translate(b.x-cx+(b===top ? align : 0),cy-b.y)
       box(ctx,-b.w/2+2,0,b.w-4,4,'#200c2e54',2)
       book(ctx,b,styles.book)
       ctx.restore()
     }
     // Світла кромка показує справжню ширину опори, навіть під час хитання.
-    const edge = top.x-cx-top.w/2
-    box(ctx,edge,-.7-top.h*follow,top.w,1.6,'#fff4af',.8)
+    const edge = top.x+align-cx-top.w/2
+    const unsteady = game.wobble >= rules.wobbleWarning
+    box(ctx,edge,-.7-top.h*follow,top.w,unsteady ? 2.7 : 1.6,unsteady ? '#ff594f' : '#fff4af',.8)
     if (game.phase === 'swing' || game.phase === 'fall') {
       moving(ctx,game,styles,anchor,gap,reducedMotion)
     } else if (game.phase === 'miss') {

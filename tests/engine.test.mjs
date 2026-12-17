@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { rules } from '../docs/config.js'
 import { createGame, drop, landing, overlap, step, support } from '../docs/engine.js'
 
-const day = { mode: 'daily', date: '2026-12-16' }
+const fixed = { seed: 42 }
 
 // Чекаємо, доки підвіс справді пройде вибрану позицію.
 function aim(game, offset, frames = 1) {
@@ -39,7 +39,7 @@ test('50% ширини книжки на вузькій опорі достат�
 })
 
 test('Після посадки залишаються повна ширина, зміщення та висота книжки', () => {
-  const game = createGame(day)
+  const game = createGame(fixed)
   game.base.w = 60
   game.active.w = 100
   aim(game, 30)
@@ -61,7 +61,7 @@ test('Після посадки залишаються повна ширина, 
 })
 
 test('Повторний ввід заблоковано під час падіння та вирівнювання', () => {
-  const game = createGame(day)
+  const game = createGame(fixed)
   aim(game, 4)
   assert.ok(drop(game))
   assert.equal(drop(game), false)
@@ -78,7 +78,7 @@ test('Повторний ввід заблоковано під час паді�
 })
 
 test('Третя змішана втрата завершує партію, верхівка зберігається', () => {
-  const game = createGame(day)
+  const game = createGame(fixed)
   playTurn(game, 0)
   const top = support(game)
   for (const [index, offset] of [80, -129, -80].entries()) {
@@ -105,7 +105,7 @@ test('Третя змішана втрата завершує партію, ве
   step(game, 100)
   assert.deepEqual(game, end)
   assert.equal(game.events.at(-1).type, 'over')
-  const restart = createGame(day)
+  const restart = createGame(fixed)
   assert.equal(restart.losses, 0)
   assert.equal(restart.height, 0)
   assert.ok(drop(restart))
@@ -119,7 +119,7 @@ test('Ідеальна посадка має допуск 5% ширини опо
 })
 
 test('Кожне третє влучання дає бонус, кожне п’яте зменшує хиткість', () => {
-  const game = createGame(day)
+  const game = createGame(fixed)
   // Навіть за початкової хиткості перші п’ять влучань можна вирівняти.
   game.wobble = 0.5
   for (let i = 1; i <= 15; i++) {
@@ -134,7 +134,7 @@ test('Кожне третє влучання дає бонус, кожне п’
 })
 
 test('Звичайна посадка, зісковзування та промах переривають серію', () => {
-  const game = createGame(day)
+  const game = createGame(fixed)
   for (const offset of [21, 80, -129]) {
     playTurn(game, 0)
     playTurn(game, 0)
@@ -149,7 +149,7 @@ test('Звичайна посадка, зісковзування та пром�
 
 test('Хиткість зростає зі зміщенням і висотою, амплітуда обмежена', () => {
   function buildup(offset, height) {
-    const game = createGame(day)
+    const game = createGame(fixed)
     for (let i = 0; i < height; i++) playTurn(game, 0)
     support(game).w = 120
     playTurn(game, offset)
@@ -157,7 +157,7 @@ test('Хиткість зростає зі зміщенням і висотою,
   }
   assert.ok(buildup(10, 1) < buildup(-40, 1))
   assert.ok(buildup(40, 1) < buildup(40, 20))
-  const game = createGame(day)
+  const game = createGame(fixed)
   for (let i = 0; i < 40; i++) {
     playTurn(game, i % 2 ? 37 : -37)
     assert.ok(Math.abs(support(game).x - game.cameraX) <= rules.swayAmplitude + 1e-9)
@@ -167,7 +167,7 @@ test('Хиткість зростає зі зміщенням і висотою,
 })
 
 test('Оцінка враховує рух видимої опори до моменту контакту', () => {
-  const game = createGame(day)
+  const game = createGame(fixed)
   for (let i = 0; i < rules.swayDepth; i++) playTurn(game, 0)
   const top = support(game)
   game.wobble = 1
@@ -184,22 +184,19 @@ test('Оцінка враховує рух видимої опори до мом
 })
 
 test('Локація змінюється на 11, 26, 51 і 81 книжці, темп поступово зростає', () => {
-  const game = createGame(day)
-  const initial = game.speed
+  const game = createGame(fixed)
+  assert.equal(game.speed, rules.speed)
   for (let i = 1; i <= 90; i++) {
     const last = game.speed
     playTurn(game, 0)
     assert.equal(game.location, [11, 26, 51, 81].filter(n => i >= n).length)
     assert.ok(game.speed >= last && game.speed <= rules.maxSpeed)
   }
-  assert.ok(game.speed > initial)
+  assert.ok(game.speed > rules.speed)
   assert.equal(game.speed, rules.maxSpeed)
-  const cozy = createGame({ mode: 'cozy' })
-  assert.equal(cozy.speed, initial * rules.cozyFactor)
-  assert.ok(cozy.speed < initial)
 })
 
-test('Щоденний виклик відтворює ходи за ключем UTC незалежно від стилю та випадкового числа', () => {
+test('Оформлення не впливає на траєкторії, посадки та бали', () => {
   function replay(options) {
     const game = createGame(options)
     const turns = []
@@ -212,12 +209,11 @@ test('Щоденний виклик відтворює ходи за ключе�
     }
     return { turns, game }
   }
-  const first = replay({ ...day, seed: 1, styles: { book: 'classic', hanger: 'rope' } })
-  const second = replay({ ...day, seed: 99, styles: { book: 'fantasy', hanger: 'robot' } })
+  const first = replay({ ...fixed, styles: { book: 'classic', hanger: 'rope' } })
+  const second = replay({ ...fixed, styles: { book: 'fantasy', hanger: 'robot' } })
   assert.deepEqual(first, second)
-  assert.equal(first.game.date, day.date)
   assert.equal(first.game.height, 6)
-  assert.notDeepEqual(first.turns, replay({ ...day, date: '2026-12-17' }).turns)
+  assert.notDeepEqual(first.turns, replay({seed:123}).turns)
 })
 
 test('Кількість кадрів не змінює рішення на точних межах опори й ідеального влучання', () => {
@@ -233,8 +229,8 @@ test('Кількість кадрів не змінює рішення на то
 })
 
 test('Довгі кадри переносять залишок часу на наступні фази', () => {
-  const long = createGame(day)
-  const short = createGame(day)
+  const long = createGame(fixed)
+  const short = createGame(fixed)
   for (const wait of [0.9, 0.8, 0.01, 0.77, 0.6]) {
     step(long, wait)
     step(short, wait)

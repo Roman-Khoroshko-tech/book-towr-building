@@ -1,56 +1,48 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-button:focus-visible { outline: 3px solid #0d7880; outline-offset: 3px; }
+button {
+  border: 0;
+  min-height: 44px;
+  padding: 7px 15px;
+  border-radius: 100px;
+  background: #392844;
+  color: #fff4fa;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button.primary {
+  padding: 10px 27px;
+  min-height: 52px;
+  font-weight: 800;
+  color: #31172d;
+  background: #ffacc9;
+  box-shadow: 0 5px 0 #9b4c79, 0 8px 35px #fa78b634;
+}
+button:disabled { cursor: default; }
+button:focus-visible { outline: 3px solid #bffaff; outline-offset: 3px; }
+button:enabled:active { transform: translateY(2px); }
+@media (hover:hover) { button:enabled:hover { filter: brightness(1.15); } }
 
 #ui {
-  --ink: #48251b;
-  --teal: #155a58;
-  --rim: #713b21;
-  --gold: #f2bb64;
-  --paper: #fff4d6;
   position: absolute;
   inset: 0;
   pointer-events: none;
-  color: var(--ink);
-  font: 500 16px/1.35 system-ui, sans-serif;
   text-align: center;
+  line-height: 1.3;
   user-select: none;
   -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
 }
-
-#ui :is(h2, h3, p) { margin: 0; }
+#ui :is(h2,h3,p) { margin: 0; }
 #ui .icon { width: 1.25em; height: 1.25em; flex: none; }
-#ui button {
+#ui button, .result div, .balance, .item span, .garments small {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: .5em;
-  min-height: 48px;
-  padding: 6px 12px;
-  border: 2px solid var(--rim);
-  border-radius: 16px;
-  color: var(--ink);
-  background: linear-gradient(#fff8e3, #ffd997);
-  box-shadow: 0 3px 0 var(--rim), inset 0 0 0 2px #fff3cc;
-  font: 700 1rem/1.25 system-ui, sans-serif;
-  cursor: pointer;
-  touch-action: manipulation;
 }
-#ui button.primary {
-  background: linear-gradient(#df5934, #ae2d20);
-  box-shadow: 0 4px 0 #712b16, inset 0 0 0 2px var(--gold);
-  text-shadow: 0 2px 2px #782114;
-  color: #fffae5;
-  font-size: 1.13rem;
-  min-height: 54px;
-}
-@media (hover: hover) {
-  #ui button:enabled:hover { filter: brightness(1.06); }
-}
-#ui button:enabled:active { translate: 0 2px; filter: brightness(.95); }
-
-/* Показники й пауза мають власну зону дотику, підказки пропускають дотик на поле. */
 #ui header {
   position: absolute;
   left: max(8px, env(safe-area-inset-left));
@@ -64,47 +56,39 @@ button:focus-visible { outline: 3px solid #0d7880; outline-offset: 3px; }
   max-width: 520px;
   pointer-events: auto;
 }
-#ui .readings, #ui .hint, #ui .notice {
-  color: var(--paper);
-  border: 1px solid var(--gold);
-  outline: 2px solid var(--ink);
-  box-shadow: 0 4px 8px #2e140c65, inset 0 0 8px #3912219e;
-  background: linear-gradient(#653727, #3e2121);
+.readings, .hint, button[data-action="pause"] {
+  background: #1c152bf5;
+  box-shadow: 0 3px 10px #100d2133;
+  border: 1px solid #80577d;
 }
-#ui .readings {
+.readings {
   display: flex;
   flex: 1;
-  padding: 6px 0;
+  padding: 5px 0;
   border-radius: 17px;
 }
-#ui .metric {
+.metric {
   flex: 1;
   display: grid;
   place-items: center;
   gap: 1px;
   padding: 0 2px;
   font-size: clamp(11px, 3vw, 14px);
-  color: #ffdb9a;
+  color: #ebc5df;
   font-weight: 600;
 }
-#ui .metric + .metric { border-left: 1px solid #ffda9a55; }
-#ui .metric strong {
-  font: bold clamp(18px, 5vw, 24px)/1.08 Georgia, serif;
-  color: var(--paper);
+.metric + .metric { border-left: 1px solid #ebb0cc40; }
+.metric strong {
+  font-size: clamp(17px, 5vw, 21px);
+  color: #fff4fa;
+  font-variant-numeric: tabular-nums;
 }
-#ui .metric:last-child { flex: 1.17; }
-#ui .hearts { display: flex; gap: 1px; color: #ff7654; }
-#ui .heart { width: clamp(15px, 4.4vw, 22px); height: auto; }
-#ui .heart.lost { fill: #261313; stroke: #c09374; }
-#ui button[data-action="pause"] {
-  min-height: 46px;
-  width: 46px;
-  border-radius: 50%;
-  padding: 0;
-  font-size: 19px;
-}
-#ui button[data-action="pause"]:focus-visible { outline-color: #fffad9; }
-#ui .hint, #ui .notice {
+.metric:last-child { flex: 1.17; }
+.hearts { display: flex; gap: 2px; color: #ff7d98; }
+#ui .heart { width: clamp(14px, 4.4vw, 21px); height: auto; }
+.heart.lost { fill: none; stroke: #967f9f; stroke-width: 2; }
+button[data-action="pause"] { min-width: 44px; padding: 0; }
+.hint {
   position: absolute;
   bottom: max(5%, env(safe-area-inset-bottom));
   left: 50%;
@@ -113,172 +97,152 @@ button:focus-visible { outline: 3px solid #0d7880; outline-offset: 3px; }
   max-width: 90%;
   padding: 10px 16px;
   font-size: clamp(14px, 3.5vw, 17px);
-  font-weight: 600;
   border-radius: 22px;
 }
-#ui .notice { background: #9f311c; }
 
-/* Пергаментні панелі. На низькому екрані прокручується лише вміст завіси. */
-#ui .veil {
+.veil {
   position: absolute;
   inset: 0;
   display: flex;
   overflow: auto;
   pointer-events: auto;
   overscroll-behavior: contain;
-  padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-    max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-  background: #2514219e;
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  padding: max(12px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: #100d21ae;
 }
 #ui section {
-  margin: auto;
   width: min(100%, 390px);
+  margin: auto;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 26px clamp(18px, 5vw, 32px) 32px;
-  background: radial-gradient(ellipse at top, #fffceb, var(--paper) 63%, #f6ce90);
-  border: 3px solid var(--rim);
-  border-radius: 27px;
-  box-shadow: 0 5px 0 var(--ink), 0 16px 36px #23102288, inset 0 0 0 4px #edb365,
-    inset 0 0 0 6px #aa652f, inset 0 0 28px #e5a44d;
+  padding: 24px;
+  background: #1c152b;
+  border: 1px solid #684b70;
+  border-radius: 20px;
 }
-#ui h2, #ui h3 {
-  font: bold clamp(25px, 7.2vw, 34px)/1.15 Georgia, serif;
-  letter-spacing: -.03em;
-  text-shadow: 0 2px #fffcf0;
-}
-#ui .mode, #ui .progress {
-  margin-top: -10px;
-  color: #7c422c;
-  font-size: .9rem;
-  font-weight: 600;
-}
-#ui button[role="switch"] {
-  justify-content: flex-start;
-  border-width: 0;
-  color: var(--teal);
-  background: #bd87481c;
-  box-shadow: none;
-}
-#ui .knob {
+#ui h2 { font-size: clamp(24px, 7vw, 30px); letter-spacing: -.035em; }
+#ui h3 { font-size: 20px; text-align: center; }
+#ui button[role="switch"] { justify-content: flex-start; }
+.knob {
   display: flex;
   align-items: center;
   margin-left: auto;
   border-radius: 20px;
   padding: 3px;
   width: 46px;
-  background: #855643;
+  background: #695570;
 }
-#ui .knob::before {
+.knob::before {
   content: '';
   width: 21px;
   height: 21px;
   border-radius: 50%;
-  background: var(--paper);
-  box-shadow: 0 2px 3px #31160270;
+  background: #fff4fa;
 }
-#ui [aria-checked="true"] .knob { justify-content: flex-end; background: var(--teal); }
-#ui .how { text-align: left; font-size: .93rem; }
-#ui h3 { font-size: 1.35rem; text-align: center; }
+[aria-checked="true"] .knob { justify-content: flex-end; background: #ad4876; }
+.how { text-align: left; font-size: .96rem; line-height: 1.45; color: #eee2f6; }
 #ui .how p { margin-top: 9px; }
-#ui .result {
-  display: grid;
-  gap: 7px;
-  margin: 0 4%;
-  padding: 12px 0;
-  border-block: 1px solid #b77e46;
+.result { display: grid; gap: 7px; margin-inline: 6%; }
+.result .icon { color: #ffb6cf; }
+.result strong { margin-left: auto; font-size: 21px; }
+.prizes, .progress, .rate { color: #e5d3e8; font-size: .92rem; }
+.prizes strong { display: block; color: #ffb6cf; }
+.prizes svg { vertical-align: text-bottom; }
+.coin {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #ffcf71;
+  box-shadow: inset 0 0 0 2px #ffe49e, inset 0 0 0 3px #d79244, 0 2px #af672e;
 }
-#ui .result div { display: flex; align-items: center; gap: 8px; }
-#ui .result .icon { color: #a45e19; }
-#ui .result strong { margin-left: auto; font: bold 24px Georgia, serif; color: var(--teal); }
-#ui .prizes { color: #954116; }
-#ui .prizes strong { display: block; color: var(--teal); }
-#ui .prizes svg { vertical-align: text-bottom; }
-
-/* Колекція */
-#ui .collection { width: min(100%, 438px); }
-#ui .progress b { color: var(--teal); }
-#ui .kinds, #ui .shelf {
+.result .coin { margin-inline: .125em; }
+#ui .collection, #ui .wardrobe { width: min(100%, 438px); }
+.kinds, .shelf, .garments {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0,1fr));
   gap: 9px;
 }
-#ui .kinds button {
-  border-radius: 13px;
-  min-height: 44px;
-  border-width: 1px;
-  color: var(--teal);
-  background: #fff3cf;
-  box-shadow: none;
-}
-#ui .kinds [aria-pressed="true"] {
-  background: var(--teal);
-  color: white;
-  border-color: var(--teal);
-}
-#ui .item {
+.kinds button { border-radius: 14px; padding: 6px 2px; }
+.kinds [aria-pressed="true"] { background: #ffb6cf; color: #31172d; }
+#ui .item, #ui .garments button {
   flex-direction: column;
-  gap: 3px;
-  border-color: #c9975e;
-  background: #fff8e6;
-  padding: 0 0 10px;
-  box-shadow: none;
-  font-weight: 500;
-  overflow: hidden;
+  gap: 4px;
+  border-radius: 14px;
+  background: #2a2038;
+  border: 1.5px solid transparent;
+  padding: 9px 4px;
+  font-weight: 600;
 }
-#ui .item[aria-pressed="true"] { border-color: var(--teal); background: #edf2dc; }
-#ui .item:disabled { color: #72452d; cursor: default; background: #f9e7c6; }
-#ui .item canvas {
+#ui :is(.shelf,.garments) [aria-pressed="true"] {
+  border-color: #ffb6cf;
+  background: #482d50;
+}
+.item canvas {
   display: block;
   width: 100%;
-  height: clamp(52px, 11dvh, 92px);
+  height: clamp(50px, 10dvh, 80px);
   object-fit: contain;
-  object-position: center top;
 }
-#ui .item strong { font: bold clamp(1rem, 5vw, 1.15rem) Georgia, serif; }
-#ui .item span {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  color: var(--teal);
-  font-size: .85rem;
-  font-weight: 700;
-}
-#ui .item:disabled span { color: #794526; }
+.item strong { font-size: clamp(15px, 4.5vw, 18px); }
+.item span, .garments small { color: #f3cbe1; font-size: .85rem; }
+.item:disabled span { color: #cebfd6; }
 #ui .item .icon { width: 1em; }
 
-@media (max-height: 650px), (max-width: 349px) {
-  #ui section { gap: 12px; padding: 18px 16px 22px; }
-  #ui .item { padding-bottom: 5px; }
-  #ui .item canvas { height: 52px; }
+#ui .wardrobe { gap: 12px; padding: 17px; }
+.shop-title { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.balance { font-size: 14px; }
+.balance b { color: #ffdf9d; font-size: 18px; }
+#fitting {
+  width: 100%;
+  height: clamp(144px, 29dvh, 270px);
+  background: radial-gradient(closest-side, #625880, #37274870 68%, transparent);
+}
+.wardrobe .kinds { grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: clamp(12px, 3.5vw, 15px); }
+.garments button { font-size: 15px; }
+.garments small, .rate { font-size: 13px; }
+.garments small .coin { font-size: 11px; }
+.wardrobe .primary:disabled { background: #372942; color: #dbc7e6; box-shadow: none; }
+@media (max-height: 680px), (max-width: 349px) {
+  #ui section, #ui .wardrobe { gap: 9px; padding: 13px; }
+  #ui h2 { font-size: 22px; }
+  #ui button.primary { min-height: 44px; padding: 8px; }
+  .item canvas { height: 52px; }
+  .garments, .shelf { gap: 6px; }
+  #ui .garments button { padding: 5px 1px; font-size: 13px; gap: 2px; }
+  .rate { font-size: 12px; }
+  #fitting { height: clamp(115px, 28dvh, 178px); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   #ui header { top: max(4px, env(safe-area-inset-top)); }
-  #ui .readings { padding: 2px 0; }
-  #ui .metric { font-size: 11px; }
-  #ui .metric strong { font-size: 18px; }
-  #ui .hint, #ui .notice { bottom: max(6px, env(safe-area-inset-bottom)); padding: 4px 14px; font-size: 14px; }
-  #ui h2 { font-size: 25px; }
-  #ui .collection { width: min(100%, 710px); gap: 10px; }
-  #ui .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  #ui .item strong { font-size: 1rem; }
-  #ui .progress { margin-top: -5px; }
-  #ui .results, #ui .settings {
+  .readings { padding: 2px 0; }
+  .metric { font-size: 11px; }
+  .metric strong { font-size: 18px; }
+  .hint { bottom: max(6px, env(safe-area-inset-bottom)); padding: 4px 14px; font-size: 14px; }
+  #ui .collection { width: min(100%, 710px); }
+  .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .item strong, .item span { font-size: 13px; }
+  #ui .results, #ui .settings, #ui .wardrobe {
     width: min(100%, 670px);
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: center;
-    gap: 10px 18px;
+    gap: 9px 14px;
   }
-  #ui .results :is(h2, .mode, .prizes), #ui .settings :is(h2, .how) { grid-column: 1 / -1; }
-  #ui .result { grid-row: 3 / 5; }
-  #ui .prizes { grid-row: 5; }
-  #ui .how { grid-row: 2; font-size: .875rem; }
+  #ui .results :is(h2,.prizes), #ui .settings :is(h2,.how) { grid-column: 1 / -1; }
+  .result { grid-row: 2 / 4; }
+  .prizes { grid-row: 4; }
+  .how { grid-row: 2; font-size: .875rem; }
   #ui .how p { margin-top: 5px; }
-  #ui .settings button { font-size: .94rem; }
+  .settings button { font-size: .94rem; }
+  #ui .wardrobe { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .shop-title { grid-column: 1 / -1; }
+  #fitting { grid-row: 2 / 5; height: 100%; min-height: 0; }
+  .wardrobe .kinds { font-size: 12px; }
+  .wardrobe button[data-action=home] { grid-row: 5; grid-column: 1; }
+  .wardrobe .primary { grid-row: 5; grid-column: 2; }
 }
 @media (orientation: landscape) and (max-height: 359px) {
   #ui .collection {
@@ -287,7 +251,14 @@ button:focus-visible { outline: 3px solid #0d7880; outline-offset: 3px; }
     align-items: center;
     gap: 7px;
   }
-  #ui .collection :is(.kinds, .shelf, [data-action="home"]) { grid-column: 1 / -1; }
   #ui .progress { margin: 0; }
-  #ui .collection, #ui .settings { padding-block: 12px 16px; }
+  .collection :is(.kinds, .shelf, [data-action="home"]) { grid-column: 1 / -1; }
+  #ui .wardrobe { padding: 8px; gap: 5px 6px; }
+  .wardrobe button { font-size: 13px; padding-inline: 5px; }
+  .wardrobe .kinds button { padding: 0; font-size: 12px; }
+}
+@media (orientation: portrait) and (max-height: 560px) {
+  #ui .wardrobe { padding: 10px; gap: 6px; }
+  #fitting { height: clamp(94px, 100dvh - 386px, 160px); }
+  #ui .garments button { padding: 3px 1px; }
 }

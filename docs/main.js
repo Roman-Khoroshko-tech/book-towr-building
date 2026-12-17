@@ -1,8 +1,9 @@
 import { createGame, drop, step } from './engine.js'
 import { createRenderer } from './render.js'
-import { createUI, modes } from './ui.js'
+import { createUI } from './ui.js'
 import { createAudio } from './audio.js'
-import { loadProfile, saveProfile, getRecord, owns, finish } from './storage.js'
+import { loadProfile, saveProfile, owns, finish, buy, equip } from './storage.js'
+import { drawRuska } from './ruska.js'
 
 const byId = id => document.getElementById(id)
 const field = byId('field')
@@ -11,14 +12,23 @@ const renderer = createRenderer(field)
 const profile = loadProfile()
 const audio = createAudio()
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const modeIds = Object.keys(modes)
-let mode = modeIds[0]
 let screen, game, summary, lastFrame, frameId
 const ui = createUI(byId('ui'), {
-  start, pause, resume, sound,
+  start, pause, resume, sound, refreshReader,
   home: () => show('home'),
+  dress(kind, id) {
+    const owned = owns(profile, kind, id)
+    const apply = owned ? equip : buy
+    if (!apply(profile, kind, id)) return
+    if (!owned) {
+      audio.unlock()
+      audio.play('unlock')
+    }
+    saveProfile(profile)
+    show('wardrobe')
+  },
   select(kind, id) {
-    if (!owns(profile, kind, id)) return
+    if (!Object.hasOwn(profile.styles, kind) || !owns(profile, kind, id)) return
     profile.styles[kind] = id
     saveProfile(profile)
     show('collection')
@@ -27,14 +37,7 @@ const ui = createUI(byId('ui'), {
 audio.setEnabled(profile.sound)
 
 function refreshMenu() {
-  byId('sound').setAttribute('aria-pressed', profile.sound)
-  byId('mode').textContent = modes[mode]
-  byId('best').textContent = getRecord(profile, mode, new Date().toISOString().slice(0,10))
-}
-
-function switchMode(direction) {
-  mode = modeIds[(modeIds.indexOf(mode) + direction + modeIds.length) % modeIds.length]
-  refreshMenu()
+  byId('best').textContent = profile.record
 }
 
 function sound() {
@@ -43,8 +46,21 @@ function sound() {
   audio.unlock()
   audio.play('perfect')
   saveProfile(profile)
-  if (screen === 'home') refreshMenu()
-  else show(screen)
+  show(screen)
+}
+
+function readerFrame(time) {
+  const inShop = screen === 'wardrobe'
+  if (!inShop && screen !== 'home') return
+  const canvas = byId(inShop ? 'fitting' : 'ruska')
+  drawRuska(canvas, inShop ? ui.preview() : profile.outfit, time / 1000, reduced.matches)
+  if (!reduced.matches) frameId = requestAnimationFrame(readerFrame)
+}
+
+function refreshReader() {
+  if (screen !== 'home' && screen !== 'wardrobe') return
+  cancelAnimationFrame(frameId)
+  readerFrame(performance.now())
 }
 
 function show(next) {
@@ -54,11 +70,12 @@ function show(next) {
   home.hidden = screen !== 'home'
   field.hidden = !['play', 'pause', 'results'].includes(screen)
   field.inert = screen !== 'play'
-  ui.show(screen, {game, profile, mode, ...summary})
+  ui.show(screen, {game, profile, ...summary})
   if (screen === 'home') {
     game = summary = null
     refreshMenu()
-    if (previous) byId(['settings','collection'].includes(previous) ? previous : 'start').focus()
+    refreshReader()
+    if (previous) byId(['settings','collection','wardrobe'].includes(previous) ? previous : 'start').focus()
   } else if (screen === 'play') {
     field.focus({preventScroll: true})
     draw()
@@ -67,11 +84,10 @@ function show(next) {
   }
 }
 
-function start(selected) {
+function start() {
   audio.unlock()
-  mode = selected
   summary = null
-  game = createGame({mode})
+  game = createGame()
   show('play')
 }
 
@@ -150,22 +166,14 @@ window.addEventListener('pagehide', pause)
 window.addEventListener('blur', pause)
 window.addEventListener('resize', () => {
   if (screen === 'pause' || screen === 'results') draw()
+  refreshReader()
 })
+reduced.addEventListener('change', refreshReader)
 
-byId('prev').onclick = () => switchMode(-1)
-byId('next').onclick = () => switchMode(1)
-byId('start').onclick = () => start(mode)
+byId('start').onclick = start
 byId('settings').onclick = () => show('settings')
 byId('collection').onclick = () => show('collection')
-byId('sound').onclick = sound
-
-for (let i = 0; i < 30; i++) {
-  const star = document.createElement('i')
-  star.style.left = (i * 61.8 % 100) + '%'
-  star.style.top = (i * 47 % 90 + 5) + '%'
-  star.style.animationDelay = (-i * .37) + 's'
-  byId('glints').append(star)
-}
+byId('wardrobe').onclick = () => show('wardrobe')
 show('home')
 
 if ('serviceWorker' in navigator) {

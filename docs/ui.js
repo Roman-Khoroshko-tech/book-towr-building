@@ -1,8 +1,6 @@
 import { rules } from './config.js'
 import { drawPreview } from './render.js'
-import { items, owns } from './storage.js'
-
-export const modes = { endless: 'Нескінченна вежа', cozy: 'Затишна вежа', daily: 'Щоденний виклик' }
+import { items, owns, wardrobe } from './storage.js'
 
 const paths = {
   book: 'M4 4h16v13H6a2 2 0 0 0 0 4h14M4 4v15M8 4v13M19 17v4M12 8h5',
@@ -26,11 +24,6 @@ function icon(name) {
     <path d="${paths[name]}"/></svg>`
 }
 
-function gameInfo(game) {
-  const date = game.mode === 'daily' ? ` · ${game.date} UTC` : ''
-  return `<p class="mode">${modes[game.mode]}${date}</p>`
-}
-
 function badge(label, id) {
   return `<span class="metric">${label}<strong data-stat="${id}"></strong></span>`
 }
@@ -47,8 +40,7 @@ function hud(profile) {
     </div>
     <button data-action="pause" aria-label="Пауза">${icon('pause')}</button>
   </header>
-  <div class="notice" role="status" hidden></div>
-  ${profile.tutorial ? '<p class="hint">Торкніться поля, щоб скинути книжку</p>' : ''}`
+  ${profile.tutorial ? '<p class="hint">Торкнися поля, щоб скинути книжку</p>' : ''}`
 }
 
 function soundSwitch(profile) {
@@ -64,30 +56,29 @@ function settings({ profile }) {
     ${soundSwitch(profile)}
     <div class="how">
       <h3>Як грати</h3>
-      <p>Щоб відпустити книжку, торкніться поля, клацніть мишею або натисніть пробіл.</p>
+      <p>Щоб відпустити книжку, торкнися поля, клацни мишею або натисни пробіл.</p>
       <p>Під книжкою має бути опора хоча б на половину її ширини. Третя втрата завершує гру.</p>
-      <p>Цільтеся в центр. У серії ідеальних влучань кожне третє дає ще ${rules.bonusPoints} балів, а кожне п’яте зменшує хиткість.</p>
-      <p>Стрілками в меню можна вибрати повільнішу затишну гру або щоденний виклик. У виклику всі отримують однакові книжки до опівночі за UTC.</p>
+      <p>Цілься в центр. У серії ідеальних влучань кожне третє дає ще ${rules.bonusPoints} балів, а кожне п’яте зменшує хиткість.</p>
+      <p>За кожну вдало покладену книжку після партії ти отримаєш одну монету для гардероба Руськи.</p>
     </div>${back}`
 }
 
-function pause({ game, profile }) {
+function pause({ profile }) {
   return `<h2>Пауза</h2>
-    ${gameInfo(game)}
     ${soundSwitch(profile)}
     <button class="primary" data-action="resume">${icon('play')} Продовжити</button>
     ${back}`
 }
 
-function results({ game, unlocks, record, newRecord }) {
+function results({ game, unlocks, record, newRecord, earned }) {
   const prizes = unlocks.length ? `<p class="prizes">${icon('spark')} Нове в колекції
     <strong>${unlocks.map(item => item.name).join(' · ')}</strong></p>` : ''
   return `<h2>${newRecord ? 'Новий рекорд!' : 'Гру завершено'}</h2>
-    ${gameInfo(game)}
     <div class="result">
       <div>${icon('spark')} Рахунок <strong>${game.score}</strong></div>
       <div>${icon('book')} Книжки <strong>${game.height}</strong></div>
       <div>${icon('cup')} Рекорд <strong>${record}</strong></div>
+      <div>${coin} Монети <strong>+${earned}</strong></div>
     </div>
     ${prizes}
     <button class="primary" data-action="start">${icon('replay')} Грати ще</button>
@@ -120,10 +111,45 @@ function collection({ profile }, category) {
     ${back}`
 }
 
-const panels = { pause, settings, results, collection }
+const coin = '<span aria-hidden="true" class="coin"></span>'
+const categories = { reading: 'Книжки', frames: 'Оправи', hat: 'Шапки', bag: 'Шопери' }
+
+function fittingRoom({profile}, kind, id) {
+  const options = wardrobe.filter(item => item.kind === kind)
+  const selected = options.find(item => item.id === id)
+  const owned = owns(profile, kind, id)
+  const worn = profile.outfit[kind] === id
+  const short = !owned && selected.price > profile.coins
+  let action = worn ? 'Обрано' : 'Обрати'
+  if (!owned) action = short ? `Бракує монет · ${selected.price - profile.coins}` : `Купити за ${selected.price} монет`
+  return `<div class="shop-title">
+      <h2>Гардероб</h2>
+      <span class="balance" aria-live="polite">${coin} Монети <b>${profile.coins}</b></span>
+    </div>
+    <canvas id="fitting" role="img" aria-label="Примірка. ${selected.name}"></canvas>
+    <div class="kinds">
+      ${Object.entries(categories).map(([key,label]) =>
+        `<button data-action="category" data-id="${key}" aria-pressed="${key === kind}">${label}</button>`
+      ).join('')}
+    </div>
+    <div class="garments">
+      ${options.map(item => {
+        const status = profile.outfit[kind] === item.id ? 'Обрано'
+          : owns(profile,kind,item.id) ? 'Є в гардеробі' : `${coin} ${item.price} монет`
+        return `<button data-action="try" data-id="${item.id}" aria-pressed="${id === item.id}">
+          ${item.name}<small>${status}</small>
+        </button>`
+      }).join('')}
+    </div>
+    <p class="rate">Одна монета за кожну складену книжку</p>
+    <button class="primary" data-action="dress" ${short || worn ? 'disabled' : ''}>${action}</button>
+    ${back}`
+}
+
+const panels = { pause, settings, results, collection, wardrobe: fittingRoom }
 
 export function createUI(root, actions) {
-  let current, model, stats, hint, warning, hearts
+  let current, model, stats, hint, hearts, trying
   let category = 'book'
 
   root.addEventListener('click', event => {
@@ -133,13 +159,21 @@ export function createUI(root, actions) {
     switch (action) {
       case 'category':
         category = id
+        trying = model.profile.outfit[category]
         show(current, model)
+        break
+      case 'try':
+        trying = id
+        show(current, model)
+        break
+      case 'dress':
+        actions.dress(category, trying)
         break
       case 'select':
         actions.select(category, id)
         break
       case 'start':
-        actions.start(model.game.mode)
+        actions.start()
         break
       case 'pause':
       case 'resume':
@@ -163,7 +197,6 @@ export function createUI(root, actions) {
       stats = root.querySelectorAll('[data-stat]')
       hearts = root.querySelector('.hearts')
       hint = root.querySelector('.hint')
-      warning = root.querySelector('.notice')
       update(model.game)
       return
     }
@@ -171,17 +204,22 @@ export function createUI(root, actions) {
     const focus = previous === screen && document.activeElement.closest('#ui button')
     const scroll = focus ? root.firstElementChild.scrollTop : 0
     if (screen === 'collection' && previous !== screen) category = 'book'
+    if (screen === 'wardrobe' && previous !== screen) {
+      category = 'reading'
+      trying = model.profile.outfit[category]
+    }
     root.innerHTML = `<div class="veil"><section class="${screen}" aria-labelledby="panel-title">
-      ${panels[screen](model, category)}
+      ${panels[screen](model, category, trying)}
     </section></div>`
     root.querySelector('h2').id = 'panel-title'
+    if (screen === 'wardrobe') actions.refreshReader()
     for (const preview of root.querySelectorAll('.item canvas')) {
       drawPreview(preview, category, preview.parentElement.dataset.id)
     }
     const restore = focus && root.querySelector(`[data-action="${focus.dataset.action}"]${
       focus.dataset.id ? `[data-id="${focus.dataset.id}"]` : ''}`)
     root.firstElementChild.scrollTop = scroll
-    const target = restore || root.querySelector('.primary, .kinds [aria-pressed="true"]') || root.querySelector('button')
+    const target = (restore && !restore.disabled && restore) || root.querySelector('.garments [aria-pressed="true"], .primary:enabled, .kinds [aria-pressed="true"]') || root.querySelector('button')
     target.focus({ preventScroll: true })
   }
 
@@ -200,12 +238,11 @@ export function createUI(root, actions) {
       hint.remove()
       hint = null
     }
-    const danger = game.wobble >= rules.wobbleWarning
-    if (danger === warning.hidden) {
-      warning.hidden = !danger
-      warning.textContent = danger ? 'Вежа хитається!' : ''
-    }
   }
 
-  return { show, update }
+  function preview() {
+    return {...model.profile.outfit, [category]: trying}
+  }
+
+  return { show, update, preview }
 }

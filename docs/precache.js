@@ -1,23 +1,22 @@
 // Оновити командою node tests/cache.mjs
 self.release = {
-  "id": "vLRjUPeo+KHQjseE",
+  "id": "pvdt4b4MXbzKxVeb",
   "files": {
-    "art/icon-180.png": "sha256-JGdFK+44uzC8lZb/HSoS9T4rLMv5wwQSY71us3kf63o=",
-    "art/icon-192.png": "sha256-W1Rikr7dgshBcyqGJvODgffCKeu2EXiB15D2akZdMWM=",
-    "art/icon-512.png": "sha256-d/IgUgSQSBNnZpe8OUgg6cmQmpS+ORZF4IpUdrsT55Y=",
-    "art/tall.webp": "sha256-KCcgTkKxXWg8GI3QgJ2VfuOEftG+LqLXWsEE+5jFuxU=",
-    "art/wide.webp": "sha256-Xm1iNk2TS84RZHku8XU3MBkRwRdStt5JErxCzU/Iaj4=",
+    "art/icon-180.png": "sha256-JsNu6x6A5GFNeTlrDH2z8FHfETXv452Q6Bj6Sc/xHvg=",
+    "art/icon-192.png": "sha256-l78tigy4DAam9q65UcRmZ5YdncdIzRU2eWHlOQ/MvyE=",
+    "art/icon-512.png": "sha256-mJ85OG+MTDSvHYsKB6im5NcvYdwhd59nQlFNYuREIjs=",
     "audio.js": "sha256-zPE3ZRZECvveEMJhC7Wtt2R64BCw3VwTgBe6ITT1+BI=",
-    "config.js": "sha256-wtft2Zos8Hh5btPtam8adA6j7aFNx8lDv93ZvBGGRQ4=",
-    "engine.js": "sha256-maISUV9eSCeR1vIufO11jnTb9B2n5KiYEcPjzttLXGg=",
-    "home.css": "sha256-CgDgIPrDa+BzW7b5bwZvoIf5vyk83lgMj97lFTkZ0jw=",
-    "index.html": "sha256-a73xFMfz0v4NyZmRC7beYJiRZt+iutRUa9rrOSpRLY8=",
-    "main.js": "sha256-XhC2THqBugPCNoPtdcyk26ss9j6dQrjHo/lLXCxc8zA=",
-    "manifest.webmanifest": "sha256-l2fKQ/Nm1ZUgAfucIeFBzci7QnxQmgrVDrSfqL6g5CA=",
-    "render.js": "sha256-Kf44SSs365QPo0jd75A566MQlKN46BFKlPY7mbshhl0=",
-    "scenes.js": "sha256-UofZMULdrjQaNActnLjnizLqIQLc9m5nP7KdM2e3YNc=",
-    "storage.js": "sha256-gPqfFTB6RR4rhakV4LdOu4n5nm3kxWOJF2Zp31B8NRc=",
-    "style.css": "sha256-vKngFz//SNmQBzURFmUx02QIfI9qhr8SFb7jhd7eYwY=",
-    "ui.js": "sha256-h2KKX+lkrGNNKtC7QJgbpGRFiw7A315+559+PZ/v8Ns="
+    "config.js": "sha256-bOje1h/MP6yefdKVBMcexrxeSPByE2x0wiXk3x6/NsA=",
+    "engine.js": "sha256-6o3qOGAdANwXd8qiFktu7V/cw2bTYVhM0IZXWtw9ALU=",
+    "home.css": "sha256-nKC/rWCIK9FpstZTgDLxPHX8mxjDtH61JFvPQBGtA2c=",
+    "index.html": "sha256-pkHvmWhtcj+2fkO7SnzRw9+Vqz4a39bTYqB0qmW+8jY=",
+    "main.js": "sha256-HNIx/zHTpAy8XR6XAU8OrZe6kR8z4VvHg2OLcQtS1Og=",
+    "manifest.webmanifest": "sha256-CbFMNsKZm95VsHMtg8ArPQ3QDrBObmjzvlawHnCVkjI=",
+    "render.js": "sha256-ZL5/gy6CJNmqwJFhDIktCFQpgqsSjzYMuwODVrsbVcA=",
+    "ruska.js": "sha256-C9vcZBQp5PQ6K25m/oNGCEJgynQo9l8hvJdjrfktrrw=",
+    "scenes.js": "sha256-a9ivrSjnV9Ks8zEFYecjf8vv8IolYseQxdIYLZCJRoU=",
+    "storage.js": "sha256-3WdDQ5vYdIOxXRdsj8XvzDqfHAOrFmswbo9bGw6XxHk=",
+    "style.css": "sha256-Aemz3by+jnSkvuFI2QUWQYV4lfDu/duiKlCC+uYHLVc=",
+    "ui.js": "sha256-0dcn+AcP8nJjyRrajP4cNe2BYZdb7SnkOiYrP/UnVKI="
   }
 }

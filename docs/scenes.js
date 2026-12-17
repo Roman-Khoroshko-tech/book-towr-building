@@ -1,4 +1,5 @@
-// Тло малюємо один раз на розмір екрана. Запас за межами кадру дає паралакс.
+import {rules} from './config.js'
+
 const tau = Math.PI * 2
 
 export function gradient(ctx, y, height, ...colors) {
@@ -197,10 +198,20 @@ function room(ctx, half, rand) {
   vine(ctx,edge*.85,675,12,rand)
   vine(ctx,edge*.97,675,7,rand)
   box(ctx, -half, 546, half*2, 340, gradient(ctx, 546, 340, '#191a3100', '#221a32c7'))
+  // Карниз під балконом бібліотеки. На ньому закріплено підвіси вікна.
+  box(ctx,-half,0,half*2,67,gradient(ctx,0,67,'#241427dc','#24142700'))
+  box(ctx,-half,0,half*2,13,gradient(ctx,0,13,'#502639','#ad6641','#552437'))
+  for (const sign of [-1,1]) vine(ctx,sign*edge,9,6,rand)
 }
 
 function library(ctx, half, rand) {
-  box(ctx,-half,-60,half*2,930,gradient(ctx,0,800,'#302241','#956050','#452738'))
+  // Вихід з бібліотеки на дах. За балюстрадою видно покрівлі міста.
+  box(ctx,-half,0,half*2,85,gradient(ctx,0,85,'#44233f','#331d34'))
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(-half,68,half*2,800)
+  ctx.clip()
+  box(ctx,-half,68,half*2,800,gradient(ctx,0,800,'#302241','#956050','#452738'))
   for (let x=-half; x<half; x+=175) {
     for (let y=-40; y<860; y+=98) shelf(ctx,x,y,175,rand)
     box(ctx,x,-50,8,920,'#51293a')
@@ -217,13 +228,6 @@ function library(ctx, half, rand) {
   for (let i=-2; i<=2; i++) box(ctx,i*r*.4,114,3,600,'#273046')
   for (let i=0; i<5; i++) box(ctx,-r,170+i*105,r*2,3,'#273046')
   ctx.restore()
-  for (const y of [60,676]) {
-    box(ctx,-half,y-46,half*2,46,'#19183061')
-    for (let x=-half; x<half; x+=20) box(ctx,x,y-45,5,56,'#522d32')
-    box(ctx,-half,y-48,half*2,8,'#94523a')
-    box(ctx,-half,y-48,half*2,2,'#f9bc72')
-    box(ctx,-half,y,half*2,34,gradient(ctx,y,34,'#f9bc72','#773b3a','#4c2940','#a55435'))
-  }
   for (const sign of [-1,1]) {
     vine(ctx,(r+36)*sign,60,11+rand()*10,rand)
     lamp(ctx,(r+39)*sign,320+sign*58,.88)
@@ -250,6 +254,17 @@ function library(ctx, half, rand) {
   oval(ctx,0,center,r*.23,r*.23,'#ffe485')
   sparkle(ctx,0,center,r*.35,'#fff6c3')
   box(ctx,-half,430,half*2,450,gradient(ctx,430,450,'#211b3400','#211b34cc'))
+  ctx.restore()
+  for (const y of [66,766]) {
+    box(ctx,-half,y-46,half*2,46,'#19183061')
+    for (let x=-half; x<half; x+=20) box(ctx,x,y-45,5,56,'#522d32')
+    box(ctx,-half,y-48,half*2,8,'#94523a')
+    box(ctx,-half,y-48,half*2,2,'#f9bc72')
+    box(ctx,-half,y,half*2,34,gradient(ctx,y,34,'#f9bc72','#773b3a','#4c2940','#502639'))
+  }
+  for (let x=r+44; x<half; x+=350) {
+    for (const sign of [-1,1]) vine(ctx,sign*x,20,7+rand()*4,rand)
+  }
 }
 
 function clouds(ctx, half, y, rand, shadow, light) {
@@ -282,7 +297,7 @@ function turret(ctx, x, y, w, rand, color, roof) {
 }
 
 function city(ctx, half, rand) {
-  box(ctx,-half,-60,half*2,935,gradient(ctx,0,800,'#79578c','#eb8380','#ffe8ad','#e8986c'))
+  box(ctx,-half,0,half*2,800,gradient(ctx,0,800,'#a794cb','#eb8380','#ffe8ad','#e8986c'))
   oval(ctx,half*.38,357,74,74,'#fff6c8')
   glow(ctx,half*.38,357,224,'#fff2b5db')
   clouds(ctx,half,470,rand,'#f2aa92','#ffdf9f')
@@ -304,10 +319,17 @@ function city(ctx, half, rand) {
     path(ctx,'#61466c',[x-8,y-3,x-3,y-2,x,y+2,x+3,y-2,x+8,y-3],1.5)
   }
   box(ctx,-half,580,half*2,300,gradient(ctx,580,300,'#36204800','#362048e0'))
+  box(ctx,-half,725,half*2,75,gradient(ctx,725,75,'#44233f00','#44233f'))
 }
 
 function islands(ctx, half, rand) {
   box(ctx,-half,-60,half*2,935,gradient(ctx,0,800,'#36559e','#58bad3','#fbe8cc','#b4a5d4'))
+  const stars = randomSource(44)
+  for (let i=0;i<half*.32;i++) {
+    const x = (stars()*2-1)*half
+    const y = 7+stars()*215
+    sparkle(ctx,x,y,(1-y/230)*5,'#fff8c09c')
+  }
   glow(ctx,-66,373,310,'#ffefd5ac')
   clouds(ctx,half,470,rand,'#c2d8e9','#fff9db')
   for (const sign of [-1,1]) {
@@ -336,24 +358,26 @@ function islands(ctx, half, rand) {
       ctx.restore()
     }
   }
-  clouds(ctx,half,690,rand,'#9c94cb','#fff8de')
-  clouds(ctx,half,773,rand,'#7769af','#ffd3cb')
+  clouds(ctx,half,672,rand,'#a794cb','#fff8de')
+  clouds(ctx,half,745,rand,'#a794cb','#ffd3cb')
 }
 
-function night(ctx, half, rand) {
-  box(ctx,-half,-60,half*2,935,gradient(ctx,0,850,'#151733','#302456','#493e8a','#b276ae','#ffd4a5'))
+function night(ctx, half, rand, index) {
+  // Над місяцем небо триває й після останньої позначки висоти.
+  box(ctx,-half,0,half*2,800,gradient(ctx,0,800,'#151733','#302456','#493e8a',index===4 ? '#36559e' : '#151733'))
   for (let i=0; i<38; i++) {
     const x = (rand()*2-1)*half
-    glow(ctx,x,391-x*.35+rand()*105,rand()*164+74,i%2?'#fbaaff27':'#6bffff27')
+    glow(ctx,x,391-110*Math.sin(x*.003)+rand()*105,rand()*160+74,i%2?'#fbaaff27':'#6bffff27')
   }
   for (let i=0;i<half*1.8;i++) {
     const x = (rand()*2-1)*half
-    const y = rand()*750
+    const y = 16+rand()*768
     if (i%19 === 0) {
       glow(ctx,x,y,20,'#ffdc9986')
       sparkle(ctx,x,y,rand()*8+4,'#ffe4ac')
     } else oval(ctx,x,y,rand()*1.5,rand()*1.5,'#fffbd7dc')
   }
+  if (index !== 4) return
   const x = -Math.min(half*.49,260)
   glow(ctx,x,317,193,'#ffefaf85')
   ctx.save()
@@ -365,26 +389,62 @@ function night(ctx, half, rand) {
   ctx.fill()
   sparkle(ctx,25,-22,13,'#ffefa7')
   ctx.restore()
-  clouds(ctx,half,738,rand,'#523d8c','#e7a5d2')
 }
 
 const scenes = [room, library, city, islands, night]
-export function createScene(width, height, location) {
-  const image = document.createElement('canvas')
-  image.width = Math.ceil(width*1.1)
-  image.height = Math.ceil(height*1.1)
+
+// Висота у частках екрана. На порозі нова місцевість займає верхню
+// половину кадру. Дробова частина кількості книжок надходить від камери.
+export function ascent(books) {
+  const starts = rules.locationStarts
+  if (books <= starts[1]) return .5*books/starts[1]
+  // Після останньої межі зберігаємо темп підйому попереднього відрізка.
+  const lower = Math.min(starts.findLastIndex(n => n <= books), starts.length-2)
+  const span = starts[lower+1]-starts[lower]
+  return lower-.5 + (books-starts[lower])/span
+}
+
+function paintBand(image, index) {
   const ctx = image.getContext('2d', {alpha:false})
-  const s = height/800
-  ctx.translate(image.width/2, (image.height-height)/2)
+  const s = image.height/800
+  ctx.save()
+  ctx.translate(image.width/2,0)
   ctx.scale(s, s)
   const half = image.width/s/2 + 2
-  scenes[location](ctx, half, randomSource(123+location))
-  box(ctx, -half, -70, half*2, 270, gradient(ctx, -70, 270, '#21172dcc', '#21172d00'))
+  const paint = scenes[index] ?? night
+  paint(ctx, half, randomSource(123+index), index)
   const shade = ctx.createLinearGradient(-half,0,half,0)
   shade.addColorStop(0,'#1b0f2fa6')
   shade.addColorStop(.24,'#1b0f2f00')
   shade.addColorStop(.76,'#1b0f2f00')
   shade.addColorStop(1,'#1b0f2fa6')
   box(ctx,-half,-70,half*2,980,shade)
-  return image
+  ctx.restore()
+}
+
+// Два полотна чергуються. Коли нижня частина зникає з екрана,
+// повторно використовуємо її буфер для дальшого підйому.
+export function createScenery(width, height) {
+  const bands = Array.from({length:2}, () => {
+    const image = document.createElement('canvas')
+    image.width = Math.ceil(width*1.08)
+    image.height = height
+    return {image, index:-1}
+  })
+  let shade
+  return (ctx, books, drift) => {
+    const lift = Math.round(ascent(books)*height)
+    const lower = Math.floor(lift/height)
+    const left = Math.round((width-bands[0].image.width)/2 - drift)
+    for (let index=lower; index<=lower+1; index++) {
+      const band = bands[index%2]
+      if (band.index !== index) {
+        paintBand(band.image, index)
+        band.index = index
+      }
+      ctx.drawImage(band.image, left, lift-index*height)
+    }
+    shade ??= gradient(ctx,0,height*.25,'#21172dcc','#21172d00')
+    box(ctx,0,0,width,height*.25,shade)
+  }
 }

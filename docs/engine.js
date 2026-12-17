@@ -30,24 +30,14 @@ export function locationAt(height) {
   return rules.locationStarts.findLastIndex(start => height >= start)
 }
 
-// FNV-1a для ключа UTC. Після старту змінюється тільки стан генератора
-// конкретної партії, анімації та кількість кадрів його не використовують.
-function dateSeed(date) {
-  let value = 2166136261
-  for (const char of date) value = Math.imul(value ^ char.charCodeAt(0), 16777619)
-  return value >>> 0
-}
-
 function randomInt(game, min, max) {
   game.randomState = (Math.imul(game.randomState, 1664525) + 1013904223) >>> 0
   return min + Math.floor((game.randomState / 2 ** 32) * (max - min + 1))
 }
 
-export function createGame({ mode = 'endless', date = new Date().toISOString().slice(0, 10), seed } = {}) {
-  if (mode === 'daily') seed = dateSeed(date)
-  else seed ??= Math.floor(Math.random() * 2 ** 32)
+export function createGame({ seed = Math.floor(Math.random() * 2 ** 32) } = {}) {
   const game = {
-    mode, date, seed, randomState: seed, phase: 'swing', time: 0, phaseTime: 0,
+    randomState: seed, phase: 'swing', time: 0, phaseTime: 0,
     score: 0, height: 0, streak: 0, losses: 0, wobble: 0, location: 0,
     previousWobble: 0,
     base: { x: 0, y: -rules.baseHeight, w: rules.baseWidth, h: rules.baseHeight },
@@ -61,8 +51,7 @@ function spawn(game) {
   const top = support(game)
   game.phase = 'swing'
   game.fallProgress = 0
-  const speed = Math.min(rules.maxSpeed, rules.speed + game.height * rules.speedGain)
-  game.speed = game.mode === 'cozy' ? speed * rules.cozyFactor : speed
+  game.speed = Math.min(rules.maxSpeed, rules.speed + game.height * rules.speedGain)
   const sign = randomInt(game, 0, 1) ? 1 : -1
   game.reach = sign * randomInt(game, rules.minReach, rules.maxReach)
   game.active = {
