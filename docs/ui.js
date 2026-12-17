@@ -5,8 +5,6 @@ import { items, owns, wardrobe } from './storage.js'
 const paths = {
   book: 'M4 4h16v13H6a2 2 0 0 0 0 4h14M4 4v15M8 4v13M19 17v4M12 8h5',
   spark: 'M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z',
-  heart: 'M12 21 3 12C-3 4 7 0 12 7c5-7 15-3 9 5Z',
-  pause: 'M6 4h4v16H6ZM14 4h4v16h-4Z',
   play: 'M6 3v18l14-9Z',
   replay: 'M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7',
   home: 'M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9',
@@ -17,29 +15,19 @@ const paths = {
 }
 
 function icon(name) {
-  const filled = ['pause', 'play', 'heart', 'spark'].includes(name)
+  const filled = ['play', 'spark'].includes(name)
   return `<svg class="icon ${name}" viewBox="0 0 24 24" aria-hidden="true"
     fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor"
     stroke-width="${filled ? 1 : 2}" stroke-linecap="round" stroke-linejoin="round">
     <path d="${paths[name]}"/></svg>`
 }
 
-function badge(label, id) {
-  return `<span class="metric">${label}<strong data-stat="${id}"></strong></span>`
-}
-
 function hud(profile) {
-  return `<header>
-    <div class="readings">
-      ${badge('Рахунок', 'score')}
-      ${badge('Книжки', 'height')}
-      ${badge('Серія', 'streak')}
-      <span class="metric">Спроби<span class="hearts" role="img">
-        ${icon('heart').repeat(rules.maxLosses)}
-      </span></span>
-    </div>
-    <button data-action="pause" aria-label="Пауза">${icon('pause')}</button>
-  </header>
+  const heart = `<svg class="heart" viewBox="0 0 26 24" aria-hidden="true">
+    <path d="M13 22C10 20 2 14 2 8a6 6 0 0 1 11-3.3A6 6 0 0 1 24 8c0 6-8 12-11 14Z"/>
+    <path class="shine" d="M5.5 8A2.5 2.5 0 0 1 8 5.5" fill="none" stroke="#fff5ee" stroke-linecap="round"/>
+  </svg>`
+  return `<div class="hearts" role="img">${heart.repeat(rules.maxLosses)}</div>
   ${profile.tutorial ? '<p class="hint">Торкнися поля, щоб скинути книжку</p>' : ''}`
 }
 
@@ -56,10 +44,10 @@ function settings({ profile }) {
     ${soundSwitch(profile)}
     <div class="how">
       <h3>Як грати</h3>
-      <p>Щоб відпустити книжку, торкнися поля, клацни мишею або натисни пробіл.</p>
-      <p>Під книжкою має бути опора хоча б на половину її ширини. Третя втрата завершує гру.</p>
-      <p>Цілься в центр. У серії ідеальних влучань кожне третє дає ще ${rules.bonusPoints} балів, а кожне п’яте зменшує хиткість.</p>
-      <p>За кожну вдало покладену книжку після партії ти отримаєш одну монету для гардероба Руськи.</p>
+      <p>Скидай книжку дотиком, кліком або пробілом. Опора має покривати хоча б половину книжки. Третя втрата завершує гру.</p>
+      <p>Якщо центр мас вийде за край опори, вежа впаде й гра закінчиться. Коли половина краю почервоніє, змісти наступну книжку трохи в інший бік.</p>
+      <p>У серії ідеальних влучань кожне третє дає ще ${rules.bonusPoints} балів, а кожне п’яте зменшує хиткість.</p>
+      <p>Кожна книжка у вежі дає монету для гардероба Руськи.</p>
     </div>${back}`
 }
 
@@ -71,9 +59,11 @@ function pause({ profile }) {
 }
 
 function results({ game, unlocks, record, newRecord, earned }) {
+  const collapse = game.collapse
+    ? `<small>Вежа впала ${game.collapse.direction < 0 ? 'ліворуч' : 'праворуч'}</small>` : ''
   const prizes = unlocks.length ? `<p class="prizes">${icon('spark')} Нове в колекції
     <strong>${unlocks.map(item => item.name).join(' · ')}</strong></p>` : ''
-  return `<h2>${newRecord ? 'Новий рекорд!' : 'Гру завершено'}</h2>
+  return `<h2>${newRecord ? 'Новий рекорд!' : 'Гру завершено'}${collapse}</h2>
     <div class="result">
       <div>${icon('spark')} Рахунок <strong>${game.score}</strong></div>
       <div>${icon('book')} Книжки <strong>${game.height}</strong></div>
@@ -149,7 +139,7 @@ function fittingRoom({profile}, kind, id) {
 const panels = { pause, settings, results, collection, wardrobe: fittingRoom }
 
 export function createUI(root, actions) {
-  let current, model, stats, hint, hearts, trying
+  let current, model, hint, hearts, trying
   let category = 'book'
 
   root.addEventListener('click', event => {
@@ -175,7 +165,6 @@ export function createUI(root, actions) {
       case 'start':
         actions.start()
         break
-      case 'pause':
       case 'resume':
       case 'sound':
       case 'home':
@@ -194,7 +183,6 @@ export function createUI(root, actions) {
     }
     if (screen === 'play') {
       root.innerHTML = hud(model.profile)
-      stats = root.querySelectorAll('[data-stat]')
       hearts = root.querySelector('.hearts')
       hint = root.querySelector('.hint')
       update(model.game)
@@ -225,13 +213,10 @@ export function createUI(root, actions) {
 
   function update(game) {
     if (current !== 'play') return
-    for (const stat of stats) {
-      const value = game[stat.dataset.stat].toString()
-      if (value !== stat.textContent) stat.textContent = value
-    }
     const count = rules.maxLosses - game.losses
-    if (hearts.getAttribute('aria-label') !== String(count)) {
-      hearts.setAttribute('aria-label', count)
+    const label = `Залишилося спроб: ${count}`
+    if (hearts.getAttribute('aria-label') !== label) {
+      hearts.setAttribute('aria-label', label)
       Array.from(hearts.children).forEach((heart, i) => heart.classList.toggle('lost', i >= count))
     }
     if (hint && game.phase !== 'swing') {

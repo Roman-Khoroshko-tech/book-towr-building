@@ -16,6 +16,8 @@ export const rules = Object.freeze({
   maxSpeed: 3,
   fallTime: 0.32,
   settleTime: 0.34,
+  collapseTime: 1.1,
+  balanceWarning: 0.75,
   missTime: 0.62,
   missDistance: 650,
   slipDistance: 180,

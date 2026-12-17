@@ -14,7 +14,7 @@ const audio = createAudio()
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let screen, game, summary, lastFrame, frameId
 const ui = createUI(byId('ui'), {
-  start, pause, resume, sound, refreshReader,
+  start, resume, sound, refreshReader,
   home: () => show('home'),
   dress(kind, id) {
     const owned = owns(profile, kind, id)

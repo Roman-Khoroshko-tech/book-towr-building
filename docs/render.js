@@ -211,17 +211,11 @@ function moving(ctx, game, styles, anchor, gap, reduced) {
   ctx.translate(x, y*(1-game.fallProgress))
   glow(ctx, 0,-12, 96, styles.book === 'fantasy' ? '#8bf7ffa6' : '#fff1bc88')
   book(ctx, active, styles.book)
-  if (!falling) {
+  if (!falling && !reduced) {
     ctx.scale(Math.sign(active.vx) || 1,1)
-    const arrow = [-13,18,6,18,6,14,15,20,6,26,6,22,-13,22,-10,20,-13,18]
-    ctx.lineJoin = 'round'
-    path(ctx, ink, arrow, 4)
-    path(ctx, gold, arrow)
-    if (!reduced) {
-      for (let i=0; i<6; i++) {
-        const t = (game.time*2+i/6)%1
-        sparkle(ctx, -active.w/2-4-t*39, -20+i*3, 4*(1-t), '#fff5b9')
-      }
+    for (let i=0; i<6; i++) {
+      const t = (game.time*2+i/6)%1
+      sparkle(ctx, -active.w/2-4-t*39, -20+i*3, 4*(1-t), '#fff5b9')
     }
   }
   ctx.restore()
@@ -239,11 +233,45 @@ export function cameraAt(game) {
   return {cx, cy, follow, books:game.height-follow}
 }
 
+// Координати центра книжки в ігровому світі. Вісь Y спрямовано вгору.
+export function collapsePose(game, i, reduced) {
+  const { index, direction } = game.collapse
+  const b = game.stack[i]
+  const base = game.stack[index-1] ?? game.base
+  const first = game.stack[index]
+  const pivot = Math.min(direction*base.x + base.w/2, direction*first.x + first.w/2)
+  const p = game.phase === 'over' ? 1 : game.phaseTime/rules.collapseTime
+  const top = support(game)
+  // Обмежуємо швидкість верхівки, коли точка повороту далеко за екраном.
+  const tilt = Math.min(1, 150/(top.y+top.h-first.y))
+  const t = reduced ? p : Math.min(1, p*2)
+  const angle = (reduced ? .08 : .5)*tilt*t*t
+  const cos = Math.cos(angle), sin = Math.sin(angle)
+  // Спершу стопка повертається навколо краю опори й починає ковзати.
+  const slide = reduced ? 0 : 64
+  const dx = direction*b.x - pivot + slide*t**3
+  const dy = b.y+b.h/2-first.y
+  const x = dx*cos+dy*sin
+  const y = dy*cos-dx*sin
+  // Після відриву кожна книжка зберігає дотичну швидкість і падає по параболі.
+  const flight = reduced ? 0 : p*2-t
+  return {
+    x: direction*(pivot+x+(tilt*y+3*slide*cos)*flight),
+    y: first.y+y-(tilt*x+3*slide*sin)*flight-390*flight**2,
+    angle: direction*(angle+(tilt+.32*(i%3))*flight),
+    opacity: reduced ? 1-p*p : 1,
+  }
+}
+
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d',{alpha:false})
   let scenery, notice
 
   function effect(event, game) {
+    if (game.collapse) {
+      notice = null
+      return
+    }
     if (['perfect','land','slip','miss'].includes(event.type)) {
       notice = {event, game, time: game.time}
     }
@@ -292,10 +320,22 @@ export function createRenderer(canvas) {
     }
     const recent = notice?.game === game ? notice.event : null
     const elapsed = recent ? game.time-notice.time : Infinity
+    const falling = game.collapse && (game.phase === 'collapse' || game.phase === 'over')
     const start = Math.max(0, game.height - Math.ceil(depth/rules.minHeight) - 2)
     const align = recent?.offset && !reducedMotion ? recent.offset*follow**2 : 0
     for (let i=start; i<game.height; i++) {
       const b = game.stack[i]
+      if (falling && i >= game.collapse.index) {
+        const pose = collapsePose(game, i, reducedMotion)
+        ctx.save()
+        ctx.globalAlpha = pose.opacity
+        ctx.translate(pose.x-cx, cy-pose.y)
+        ctx.rotate(pose.angle)
+        ctx.translate(0,b.h/2)
+        book(ctx,b,styles.book)
+        ctx.restore()
+        continue
+      }
       if (cy-b.y-b.h > depth || Math.abs(b.x-cx) > w/scale/2+b.w/2) continue
       ctx.save()
       ctx.translate(b.x-cx+(b===top ? align : 0),cy-b.y)
@@ -303,10 +343,17 @@ export function createRenderer(canvas) {
       book(ctx,b,styles.book)
       ctx.restore()
     }
+    if (falling) return
     // Світла кромка показує справжню ширину опори, навіть під час хитання.
     const edge = top.x+align-cx-top.w/2
     const unsteady = game.wobble >= rules.wobbleWarning
-    box(ctx,edge,-.7-top.h*follow,top.w,unsteady ? 2.7 : 1.6,unsteady ? '#ff594f' : '#fff4af',.8)
+    const edgeY = -.7-top.h*follow
+    const risk = Math.abs(game.balance) >= rules.balanceWarning
+    box(ctx,edge,edgeY,top.w,unsteady ? 2.7 : 1.6,unsteady && !risk ? '#ff594f' : '#fff4af',.8)
+    if (risk) {
+      const side = game.balance < 0 ? edge : edge+top.w/2
+      box(ctx,side,edgeY-1,top.w/2,4,'#ff453a',1)
+    }
     if (game.phase === 'swing' || game.phase === 'fall') {
       moving(ctx,game,styles,anchor,gap,reducedMotion)
     } else if (game.phase === 'miss') {

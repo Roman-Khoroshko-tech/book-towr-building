@@ -43,53 +43,28 @@ button:enabled:active { transform: translateY(2px); }
   justify-content: center;
   gap: .5em;
 }
-#ui header {
+.hearts {
   position: absolute;
-  left: max(8px, env(safe-area-inset-left));
-  right: max(8px, env(safe-area-inset-right));
-  top: max(10px, env(safe-area-inset-top));
-  margin: auto;
+  left: calc(12px + env(safe-area-inset-left));
+  top: calc(10px + env(safe-area-inset-top));
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(6px, 2vw, 16px);
-  max-width: 520px;
-  pointer-events: auto;
+  gap: 3px;
+  filter: drop-shadow(0 2px 1px #240f3080);
 }
-.readings, .hint, button[data-action="pause"] {
+.heart {
+  width: clamp(25px, 7vmin, 32px);
+  fill: #ff5273;
+  stroke: #461832;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.heart.lost { fill: #351a3366; stroke: #ffe4e9; }
+.heart.lost .shine { display: none; }
+.hint {
+  position: absolute;
   background: #1c152bf5;
   box-shadow: 0 3px 10px #100d2133;
   border: 1px solid #80577d;
-}
-.readings {
-  display: flex;
-  flex: 1;
-  padding: 5px 0;
-  border-radius: 17px;
-}
-.metric {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  gap: 1px;
-  padding: 0 2px;
-  font-size: clamp(11px, 3vw, 14px);
-  color: #ebc5df;
-  font-weight: 600;
-}
-.metric + .metric { border-left: 1px solid #ebb0cc40; }
-.metric strong {
-  font-size: clamp(17px, 5vw, 21px);
-  color: #fff4fa;
-  font-variant-numeric: tabular-nums;
-}
-.metric:last-child { flex: 1.17; }
-.hearts { display: flex; gap: 2px; color: #ff7d98; }
-#ui .heart { width: clamp(14px, 4.4vw, 21px); height: auto; }
-.heart.lost { fill: none; stroke: #967f9f; stroke-width: 2; }
-button[data-action="pause"] { min-width: 44px; padding: 0; }
-.hint {
-  position: absolute;
   bottom: max(5%, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
@@ -144,6 +119,7 @@ button[data-action="pause"] { min-width: 44px; padding: 0; }
 [aria-checked="true"] .knob { justify-content: flex-end; background: #ad4876; }
 .how { text-align: left; font-size: .96rem; line-height: 1.45; color: #eee2f6; }
 #ui .how p { margin-top: 9px; }
+.results h2 small { display: block; font-size: 1rem; color: #ffb6cf; letter-spacing: normal; }
 .result { display: grid; gap: 7px; margin-inline: 6%; }
 .result .icon { color: #ffb6cf; }
 .result strong { margin-left: auto; font-size: 21px; }
@@ -216,10 +192,6 @@ button[data-action="pause"] { min-width: 44px; padding: 0; }
   #fitting { height: clamp(115px, 28dvh, 178px); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  #ui header { top: max(4px, env(safe-area-inset-top)); }
-  .readings { padding: 2px 0; }
-  .metric { font-size: 11px; }
-  .metric strong { font-size: 18px; }
   .hint { bottom: max(6px, env(safe-area-inset-bottom)); padding: 4px 14px; font-size: 14px; }
   #ui .collection { width: min(100%, 710px); }
   .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -245,6 +217,9 @@ button[data-action="pause"] { min-width: 44px; padding: 0; }
   .wardrobe .primary { grid-row: 5; grid-column: 2; }
 }
 @media (orientation: landscape) and (max-height: 359px) {
+  #ui .settings { padding: 8px; row-gap: 5px; }
+  .how { line-height: 1.25; }
+  #ui .how p { margin-top: 3px; }
   #ui .collection {
     display: grid;
     grid-template-columns: auto 1fr;

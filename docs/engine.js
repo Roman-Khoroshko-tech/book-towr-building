@@ -6,12 +6,12 @@ export function support(game) {
 
 // На межі опори кроки 1/60 і 1/90 с можуть дати 68 ± 10⁻¹².
 // Прибираємо похибку накопичення часу до порівняння з тими самими порогами.
-function displacement(book, top) {
-  return Math.round((book.x - top.x) * 1e9) / 1e9
+function displacement(x, reference) {
+  return Math.round((x - reference) * 1e9) / 1e9
 }
 
 export function overlap(book, top) {
-  const span = (book.w + top.w) / 2 - Math.abs(displacement(book, top))
+  const span = (book.w + top.w) / 2 - Math.abs(displacement(book.x, top.x))
   return Math.max(0, Math.min(book.w, top.w, span)) / book.w
 }
 
@@ -19,7 +19,7 @@ export function landing(book, top) {
   const fraction = overlap(book, top)
   if (fraction < rules.minSupport) return fraction ? 'slip' : 'miss'
   const tolerance = Math.min(top.w * rules.perfectRatio, rules.perfectCap)
-  if (Math.abs(displacement(book, top)) <= tolerance &&
+  if (Math.abs(displacement(book.x, top.x)) <= tolerance &&
       overlap({ x: top.x, w: book.w }, top) >= rules.minSupport) {
     return 'perfect'
   }
@@ -39,7 +39,7 @@ export function createGame({ seed = Math.floor(Math.random() * 2 ** 32) } = {}) 
   const game = {
     randomState: seed, phase: 'swing', time: 0, phaseTime: 0,
     score: 0, height: 0, streak: 0, losses: 0, wobble: 0, location: 0,
-    previousWobble: 0,
+    previousWobble: 0, balance: 0, collapse: null,
     base: { x: 0, y: -rules.baseHeight, w: rules.baseWidth, h: rules.baseHeight },
     stack: [], active: null, events: [], cameraX: 0, fallProgress: 0,
   }
@@ -90,6 +90,7 @@ function sway(game) {
 }
 
 function move(game) {
+  if (game.phase === 'collapse') return
   sway(game)
   const book = game.active
   const top = support(game)
@@ -109,6 +110,34 @@ function move(game) {
   }
 }
 
+// Усі книжки однакової маси. Одним проходом згори вниз знаходимо
+// центр мас над кожною опорою. Хитання не змінює геометрії кладки.
+function checkBalance(game) {
+  const topX = support(game).restX
+  let sumX = 0
+  let overload = 1
+  game.balance = 0
+  for (let i = game.height - 1; i >= 0; i--) {
+    sumX += game.stack[i].restX
+    const below = game.stack[i - 1] ?? game.base
+    const count = game.height - i
+    const x = below.restX ?? below.x
+    const half = below.w / 2
+    const ratio = displacement(sumX / count, x) / half
+    // Рівно на краю опори вежа ще тримається.
+    if (Math.abs(ratio) > overload) {
+      overload = Math.abs(ratio)
+      game.collapse = { index: i, direction: Math.sign(ratio) }
+    }
+    // Підсвічуємо ризик наступної посадки по центру верхівки.
+    // На вигині вона може розвантажити один стик і переважити інший.
+    const nextCenter = (sumX + topX) / (count + 1)
+    const risk = displacement(nextCenter, x) / half
+    if (Math.abs(risk) > Math.abs(game.balance)) game.balance = risk
+  }
+  if (game.collapse) game.balance = game.collapse.direction * overload
+}
+
 function resolve(game) {
   const book = game.active
   const top = support(game)
@@ -122,7 +151,7 @@ function resolve(game) {
     book.slip = type === 'slip' ? Math.sign(book.x - top.x) : 0
     return
   }
-  const offset = displacement(book, top)
+  const offset = displacement(book.x, top.x)
   game.previousWobble = game.wobble
   if (type === 'perfect') {
     game.streak++
@@ -142,6 +171,7 @@ function resolve(game) {
   book.restX = game.cameraX
   game.stack.push(book)
   game.height++
+  checkBalance(game)
   game.location = locationAt(game.height)
   game.active = null
   game.phase = 'settle'
@@ -149,6 +179,7 @@ function resolve(game) {
 
 const durations = {
   swing: Infinity, fall: rules.fallTime, settle: rules.settleTime, miss: rules.missTime,
+  collapse: rules.collapseTime,
 }
 
 // Завершуємо фазу точно на її межі, залишок часу передаємо наступній.
@@ -167,7 +198,10 @@ export function step(game, seconds) {
     game.phaseTime = 0
     if (game.phase === 'fall') {
       resolve(game)
-    } else if (game.losses === rules.maxLosses) {
+    } else if (game.phase === 'settle' && game.collapse) {
+      game.phase = 'collapse'
+      game.events.push({ type: 'collapse' })
+    } else if (game.phase === 'collapse' || game.losses === rules.maxLosses) {
       game.active = null
       game.phase = 'over'
       game.events.push({ type: 'over' })

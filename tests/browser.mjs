@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createRequire } from 'node:module'
 import { serve, prefix } from './server.mjs'
+import { createGame, drop, step } from '../docs/engine.js'
+import { rules } from '../docs/config.js'
 const { chromium } = createRequire(import.meta.url)('playwright')
 
 const server = serve().listen(0, '127.0.0.1')
@@ -27,7 +29,6 @@ try {
     const advance = ms => page.clock.fastForward(ms)
     const field = () => page.touchscreen.tap(width/2, height*.56)
     const hearts = () => page.locator('.heart:not(.lost)').count()
-    const books = () => text('[data-stat="height"]')
     const start = new Date('2026-12-16T12:00:00Z')
     await page.clock.install({time: start})
     await page.clock.pauseAt(new Date(+start + 10000))
@@ -46,7 +47,11 @@ try {
     await action('home')
     await tap('#start')
     assert.ok(await visible('.hint'))
-    await action('pause')
+    assert.equal(await page.locator('[data-action=pause], .readings, [data-stat]').count(), 0)
+    const lives = await page.locator('.hearts').boundingBox()
+    assert.ok(lives.x >= 0 && lives.x < 25 && lives.y >= 0 && lives.y < 25)
+    assert.ok(lives.height > 20 && lives.x + lives.width < width / 2)
+    await page.keyboard.press('Escape')
     await advance(4000)
     assert.ok(await visible('section.pause'))
     await action('resume')
@@ -55,33 +60,32 @@ try {
     await field()
     await field()
     await advance(660)
-    assert.equal(await books(), '1')
+    assert.equal(await hearts(), 3)
     assert.equal(await visible('.hint'), false)
     await advance(880)
     await page.keyboard.down('Space')
     await advance(660)
     await page.keyboard.down('Space')
     await page.keyboard.up('Space')
-    assert.equal(await books(), '2')
+    assert.equal(await hearts(), 3)
     for (const duration of [870, 860, 840]) {
       await advance(duration)
       await page.mouse.click(width/2,height*.65)
       await advance(660)
     }
-    assert.equal(await books(), '5')
     assert.equal(await hearts(), 3)
-    const score = await text('[data-stat="score"]')
-    assert.equal(score, '130')
     for (let loss = 1; loss <= 3; loss++) {
       await field()
       await advance(950)
       if (loss < 3) assert.equal(await hearts(), 3 - loss)
     }
     assert.ok(await visible('.results'))
+    const score = await text('.result div:first-child strong')
+    assert.equal(score, '130')
+    assert.match(await text('.result'), /Книжки\s*5/)
     assert.match(await text('.prizes'), /Стародрук/)
     assert.match(await text('.result'), /Монети\s*\+5/)
     await action('start')
-    assert.equal(await books(), '0')
     assert.equal(await hearts(), 3)
     await page.keyboard.press('Escape')
     assert.ok(await visible('section.pause'))
@@ -149,6 +153,33 @@ try {
     assert.ok(await visible('section.pause'), 'Пауза при переході на іншу вкладку')
     await action('resume')
     assert.equal(await hearts(), 3)
+    await page.keyboard.press('Escape')
+    await action('home')
+    // Повторюємо однаковий підвіс. Гра отримує тільки дотики й час.
+    await page.evaluate(() => { Math.random = () => 42 / 2 ** 32 })
+    await tap('#start')
+    for (const direction of [-1, 1]) {
+      const game = createGame({ seed: 42 })
+      for (let i = 0; i < 3; i++) {
+        const ms = Math.round(1000 * (Math.acos(direction * 36 / game.reach) - rules.startAngle) / game.speed)
+        await advance(ms)
+        await field()
+        await advance(660)
+        step(game, ms / 1000)
+        drop(game)
+        step(game, .66)
+      }
+      assert.equal(await hearts(), 3)
+      await advance(530)
+      await field()
+      assert.equal(await visible('.results'), false)
+      await advance(600)
+      assert.match(await text('.results h2'), direction < 0 ? /ліворуч/ : /праворуч/)
+      assert.match(await text('.result'), /Книжки\s*3/)
+      assert.match(await text('.result'), /Монети\s*\+3/)
+      await action('start')
+      assert.equal(await hearts(), 3)
+    }
     assert.deepEqual(errors, [])
     await ctx.close()
     console.log('Гра, ввід, пауза, повтор і прогрес OK', width, height)

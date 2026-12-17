@@ -228,21 +228,90 @@ test('Кількість кадрів не змінює рішення на то
   }
 })
 
-test('Довгі кадри переносять залишок часу на наступні фази', () => {
+test('Три однакові зміщення завалюють вежу в бік переваги навіть із трьома серцями', () => {
+  for (const direction of [-1, 1]) {
+    const game = createGame(fixed)
+    for (let i = 0; i < 3; i++) playTurn(game, direction * 36)
+    assert.deepEqual(game.collapse, { index: 0, direction })
+    assert.equal(game.phase, 'collapse')
+    assert.equal(game.active, null)
+    assert.equal(game.losses, 0)
+    assert.equal(game.height, 3)
+    assert.equal(game.score, 3 * rules.landPoints)
+    assert.equal(drop(game), false)
+    step(game, rules.collapseTime / 2)
+    assert.equal(game.phase, 'collapse')
+    step(game, rules.collapseTime / 2)
+    assert.equal(game.phase, 'over')
+    step(game, 2)
+    assert.deepEqual(game.events.slice(-2).map(e => e.type), ['collapse', 'over'])
+    const restart = createGame(fixed)
+    assert.equal(restart.balance, 0)
+    assert.equal(restart.collapse, null)
+  }
+})
+
+test('Зустрічна посадка рятує вежу, промах не змінює балансу', () => {
+  for (const direction of [-1, 1]) {
+    const game = createGame(fixed)
+    playTurn(game, direction * 36)
+    playTurn(game, direction * 36)
+    const risk = game.balance
+    assert.ok(direction * risk > rules.balanceWarning)
+    playTurn(game, 100)
+    assert.equal(game.balance, risk)
+    playTurn(game, -direction * 36)
+    assert.ok(Math.abs(game.balance) < rules.balanceWarning)
+    assert.equal(game.phase, 'swing')
+    assert.equal(game.collapse, null)
+  }
+})
+
+test('На вигині підказка враховує вагу наступної книжки на протилежному боці', () => {
+  for (const direction of [-1, 1]) {
+    const game = createGame(fixed)
+    for (const dx of [45, 45, -25, -40]) playTurn(game, dx * direction)
+    assert.ok(game.balance * direction < -rules.balanceWarning)
+    const unsafe = structuredClone(game)
+    playTurn(unsafe, -15 * direction)
+    assert.deepEqual(unsafe.collapse, { index: 2, direction: -direction })
+    playTurn(game, 15 * direction)
+    assert.equal(game.phase, 'swing')
+  }
+})
+
+test('Центр мас на краю стола залишається стійким, вихід за край спричиняє завал', () => {
+  for (const delta of [-0.000001, 0, 0.000001]) {
+    const game = createGame(fixed)
+    playTurn(game, 48)
+    game.wobble = 0
+    playTurn(game, 40 + delta)
+    assert.equal(game.phase, delta > 0 ? 'collapse' : 'swing')
+    if (!delta) assert.equal(game.collapse, null)
+  }
+})
+
+test('Довгі та короткі кадри дають однаковий завал над проміжною опорою', () => {
   const long = createGame(fixed)
   const short = createGame(fixed)
-  for (const wait of [0.9, 0.8, 0.01, 0.77, 0.6]) {
+  for (const wait of [0.9, 0.8, 0.01, 0.77]) {
     step(long, wait)
     step(short, wait)
     assert.ok(drop(long))
     assert.ok(drop(short))
     step(long, 1)
     for (let i = 0; i < 120; i++) step(short, 1 / 120)
-    assert.equal(long.phase, 'swing')
     assert.equal(short.phase, long.phase)
     assert.deepEqual(short.events, long.events)
     assert.equal(short.score, long.score)
     assert.equal(short.randomState, long.randomState)
-    assert.ok(Math.abs(short.active.x - long.active.x) < 1e-8)
+    if (long.phase === 'swing') assert.ok(Math.abs(short.active.x - long.active.x) < 1e-8)
   }
+  assert.equal(long.phase, 'collapse')
+  assert.deepEqual(long.collapse, { index: 1, direction: 1 })
+  assert.deepEqual(short.collapse, long.collapse)
+  step(long, 1)
+  for (let i = 0; i < 120; i++) step(short, 1 / 120)
+  assert.equal(long.phase, 'over')
+  assert.deepEqual(short.events, long.events)
 })

@@ -64,6 +64,12 @@ export function createAudio() {
         tone(470, 83, .53, .29)
         tone(702, 124, .52, .12, .02)
         break
+      case 'collapse':
+        tone(195, 43, .7, .32, 0, 'triangle')
+        for (const delay of [.36, .54, .67, .77]) {
+          tone(172 - delay * 90, 39, .28, .48, delay)
+        }
+        break
       case 'over':
         chime([392, 330, 262])
         break
