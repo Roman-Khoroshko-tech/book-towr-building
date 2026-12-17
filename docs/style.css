@@ -43,10 +43,33 @@ button:enabled:active { transform: translateY(2px); }
   justify-content: center;
   gap: .5em;
 }
-.hearts {
+.hud {
   position: absolute;
   left: calc(12px + env(safe-area-inset-left));
+  right: calc(12px + env(safe-area-inset-right));
   top: calc(10px + env(safe-area-inset-top));
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: space-between;
+  row-gap: 3px;
+}
+.stats { display: contents; }
+.stats span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: #fff4fa;
+  font-weight: 700;
+  font-size: clamp(12px, 3.6vw, 16px);
+  line-height: 1.14;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #100d21, 0 2px 6px #100d21, 0 0 3px #100d21;
+}
+.stats span:first-child { grid-area: 2 / 1; }
+.stats b { font-size: 1.32em; }
+.hearts {
   display: flex;
   gap: 3px;
   filter: drop-shadow(0 2px 1px #240f3080);
@@ -136,7 +159,7 @@ button:enabled:active { transform: translateY(2px); }
 }
 .result .coin { margin-inline: .125em; }
 #ui .collection, #ui .wardrobe { width: min(100%, 438px); }
-.kinds, .shelf, .garments {
+.shelf, .garments {
   display: grid;
   grid-template-columns: repeat(2, minmax(0,1fr));
   gap: 9px;
@@ -171,12 +194,23 @@ button:enabled:active { transform: translateY(2px); }
 .shop-title { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .balance { font-size: 14px; }
 .balance b { color: #ffdf9d; font-size: 18px; }
+.fitting-room {
+  contain: size;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(144px, 29dvh, 270px);
+}
+#detail { flex: none; width: 39%; max-height: 100%; object-fit: contain; }
 #fitting {
   width: 100%;
-  height: clamp(144px, 29dvh, 270px);
+  min-width: 0;
+  height: 100%;
   background: radial-gradient(closest-side, #625880, #37274870 68%, transparent);
 }
-.wardrobe .kinds { grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: clamp(12px, 3.5vw, 15px); }
+.kinds { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px; font-size: clamp(12px, 3.5vw, 15px); }
+.mix { font-size: 13px; color: #e5d3e8; }
 .garments button { font-size: 15px; }
 .garments small, .rate { font-size: 13px; }
 .garments small .coin { font-size: 11px; }
@@ -189,12 +223,14 @@ button:enabled:active { transform: translateY(2px); }
   .garments, .shelf { gap: 6px; }
   #ui .garments button { padding: 5px 1px; font-size: 13px; gap: 2px; }
   .rate { font-size: 12px; }
-  #fitting { height: clamp(115px, 28dvh, 178px); }
+  .fitting-room { height: clamp(115px, 28dvh, 178px); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .hint { bottom: max(6px, env(safe-area-inset-bottom)); padding: 4px 14px; font-size: 14px; }
-  #ui .collection { width: min(100%, 710px); }
+  #ui .collection { width: min(100%, 710px); gap: 7px; padding: 9px; }
   .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #ui .item { padding: 5px 1px; }
+  .item span { font-size: 12px; }
   .item strong, .item span { font-size: 13px; }
   #ui .results, #ui .settings, #ui .wardrobe {
     width: min(100%, 670px);
@@ -211,12 +247,12 @@ button:enabled:active { transform: translateY(2px); }
   .settings button { font-size: .94rem; }
   #ui .wardrobe { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
   .shop-title { grid-column: 1 / -1; }
-  #fitting { grid-row: 2 / 5; height: 100%; min-height: 0; }
+  .fitting-room { grid-row: 2 / 5; height: 100%; min-height: 0; }
   .wardrobe .kinds { font-size: 12px; }
   .wardrobe button[data-action=home] { grid-row: 5; grid-column: 1; }
   .wardrobe .primary { grid-row: 5; grid-column: 2; }
 }
-@media (orientation: landscape) and (max-height: 359px) {
+@media (orientation: landscape) and (max-height: 380px) {
   #ui .settings { padding: 8px; row-gap: 5px; }
   .how { line-height: 1.25; }
   #ui .how p { margin-top: 3px; }
@@ -227,13 +263,13 @@ button:enabled:active { transform: translateY(2px); }
     gap: 7px;
   }
   #ui .progress { margin: 0; }
-  .collection :is(.kinds, .shelf, [data-action="home"]) { grid-column: 1 / -1; }
+  .collection :is(.kinds, .mix, .shelf, [data-action="home"]) { grid-column: 1 / -1; }
   #ui .wardrobe { padding: 8px; gap: 5px 6px; }
   .wardrobe button { font-size: 13px; padding-inline: 5px; }
   .wardrobe .kinds button { padding: 0; font-size: 12px; }
 }
 @media (orientation: portrait) and (max-height: 560px) {
   #ui .wardrobe { padding: 10px; gap: 6px; }
-  #fitting { height: clamp(94px, 100dvh - 386px, 160px); }
+  .fitting-room { height: clamp(94px, 100dvh - 386px, 160px); }
   #ui .garments button { padding: 3px 1px; }
 }

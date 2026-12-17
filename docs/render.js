@@ -1,6 +1,7 @@
 import { rules } from './config.js'
 import { support } from './engine.js'
 import { createScenery, box, oval, path, gradient, glow, sparkle } from './scenes.js'
+import { tables, particle } from './decor.js'
 
 const ink = '#382034'
 const gold = '#ffdb80'
@@ -12,9 +13,16 @@ const colors = {
   noir: [['#8293a2','#343848','#14131f'], ['#776378','#382939','#160f21']],
 }
 
-function book(ctx, { w, h, id }, style) {
+// Ідентифікатор не змінюється під час польоту, посадки й завалу.
+export function bookStyle(selected, id) {
+  return (Array.isArray(selected) ? selected[id % selected.length] : selected) || 'classic'
+}
+
+function book(ctx, { w, h, id }, selected) {
+  const style = bookStyle(selected,id)
   const palette = colors[style]
-  const [light, middle, dark] = palette[id % palette.length]
+  const cycle = Array.isArray(selected) ? Math.max(1,selected.length) : 1
+  const [light, middle, dark] = palette[Math.floor(id/cycle) % palette.length]
   const gilding = style === 'noir' ? '#d9ebf5' : style === 'fantasy' ? '#afffff' : gold
   const left = -w/2
   const right = w/2
@@ -57,7 +65,14 @@ function book(ctx, { w, h, id }, style) {
   ctx.restore()
 }
 
-function table(ctx, width, depth) {
+function table(ctx, width, depth, style) {
+  if (tables[style]) {
+    ctx.save()
+    ctx.scale(width/136, 1)
+    tables[style](ctx,depth)
+    ctx.restore()
+    return
+  }
   const x = -width/2
   for (const sign of [-1,1]) {
     ctx.save()
@@ -146,7 +161,7 @@ function hanger(ctx, style, x, y, anchor, w, p) {
 
 export function drawPreview(canvas, kind, id) {
   const ctx = canvas.getContext('2d')
-  const scale = Math.min(canvas.width/134, canvas.height/(kind === 'book' ? 44 : 82))
+  const scale = Math.min(canvas.width/144, canvas.height/(kind === 'book' ? 44 : 82))
   ctx.clearRect(0,0,canvas.width,canvas.height)
   ctx.save()
   ctx.translate(canvas.width/2,canvas.height/2)
@@ -154,6 +169,14 @@ export function drawPreview(canvas, kind, id) {
   if (kind === 'book') {
     ctx.translate(0,9)
     book(ctx, {w:118,h:26,id:0}, id)
+  } else if (kind === 'table') {
+    ctx.translate(0,-32)
+    table(ctx,136,64,id)
+  } else if (kind === 'effect') {
+    glow(ctx,0,0,40,id === 'snow' ? '#62ceff6b' : '#ed7d9866')
+    for (const [i,[x,y,r]] of [[0,0,23],[-38,13,12],[39,-11,14],[-30,-21,8],[28,20,8]].entries()) {
+      particle(ctx,id,x,y,r,i*.85-.16,i)
+    }
   } else {
     hanger(ctx,id,0,10,-41,92,0)
     ctx.translate(0,30)
@@ -162,7 +185,7 @@ export function drawPreview(canvas, kind, id) {
   ctx.restore()
 }
 
-function feedback(ctx, event, elapsed, style, reduced) {
+function feedback(ctx, event, elapsed, style, effect, reduced) {
   const perfect = event.type === 'perfect'
   const loss = event.type === 'slip' || event.type === 'miss'
   const p = elapsed / (loss ? .61 : .82)
@@ -177,8 +200,8 @@ function feedback(ctx, event, elapsed, style, reduced) {
       const x = (i%2 ? 1 : -1)*(20+(i*7%42)+p*48)
       const y = 18 - (i*23%84+64)*p + 70*p*p
       const r = (i%4+2)*(1-p)
-      if (style === 'antique') oval(ctx,x,y,r,r,tint)
-      else sparkle(ctx,x,y,r*1.7,tint)
+      if (style === 'antique' && effect === 'sparkles') oval(ctx,x,y,r,r,tint)
+      else particle(ctx,effect,x,y,r*1.9,i+4*p,i,tint)
     }
   }
   const label = loss ? (event.type === 'slip' ? 'Зісковзнула!' : 'Промах!')
@@ -209,7 +232,7 @@ function moving(ctx, game, styles, anchor, gap, reduced) {
   hanger(ctx, styles.hanger, x, y-active.h, anchor, active.w, falling ? game.phaseTime/rules.fallTime : 0)
   ctx.save()
   ctx.translate(x, y*(1-game.fallProgress))
-  glow(ctx, 0,-12, 96, styles.book === 'fantasy' ? '#8bf7ffa6' : '#fff1bc88')
+  glow(ctx, 0,-12, 96, bookStyle(styles.book,active.id) === 'fantasy' ? '#8bf7ffa6' : '#fff1bc88')
   book(ctx, active, styles.book)
   if (!falling && !reduced) {
     ctx.scale(Math.sign(active.vx) || 1,1)
@@ -306,16 +329,22 @@ export function createRenderer(canvas) {
     ctx.translate(width/2, surface*ratio)
     ctx.scale(scale*ratio, scale*ratio)
     if (!reducedMotion) {
-      for (let i=0;i<42;i++) {
+      const falling = styles.effect && styles.effect !== 'sparkles'
+      ctx.save()
+      if (falling) ctx.globalAlpha = .65
+      for (let i=0;i<(falling ? 22 : 42);i++) {
         const x = (i*.618%1-.5)*w/scale + 14*Math.sin(i+game.time*.45)
-        const y = depth - (i*.39+game.time*.036)%1*h/scale
-        sparkle(ctx, x, y, 2.5+1.5*Math.sin(game.time*2+i), '#fff6c091')
+        const phase = (i*.39+game.time*(falling ? .055 : .036))%1
+        const y = depth - (falling ? 1-phase : phase)*h/scale
+        const r = falling ? 4+i%4 : 2.5+1.5*Math.sin(game.time*2+i)
+        particle(ctx,styles.effect,x,y,r,i+game.time*.62,i,'#fff6c091')
       }
+      ctx.restore()
     }
     if (cy < depth) {
       ctx.save()
       ctx.translate(-cx,cy)
-      table(ctx, game.base.w, depth)
+      table(ctx, game.base.w, depth, styles.table)
       ctx.restore()
     }
     const recent = notice?.game === game ? notice.event : null
@@ -346,14 +375,8 @@ export function createRenderer(canvas) {
     if (falling) return
     // Світла кромка показує справжню ширину опори, навіть під час хитання.
     const edge = top.x+align-cx-top.w/2
-    const unsteady = game.wobble >= rules.wobbleWarning
     const edgeY = -.7-top.h*follow
-    const risk = Math.abs(game.balance) >= rules.balanceWarning
-    box(ctx,edge,edgeY,top.w,unsteady ? 2.7 : 1.6,unsteady && !risk ? '#ff594f' : '#fff4af',.8)
-    if (risk) {
-      const side = game.balance < 0 ? edge : edge+top.w/2
-      box(ctx,side,edgeY-1,top.w/2,4,'#ff453a',1)
-    }
+    box(ctx,edge,edgeY,top.w,1.6,'#fff4af',.8)
     if (game.phase === 'swing' || game.phase === 'fall') {
       moving(ctx,game,styles,anchor,gap,reducedMotion)
     } else if (game.phase === 'miss') {
@@ -367,7 +390,7 @@ export function createRenderer(canvas) {
     }
     if (elapsed < .82) {
       ctx.translate(top.x-cx, -top.h*follow)
-      feedback(ctx,recent,elapsed,styles.book,reducedMotion)
+      feedback(ctx,recent,elapsed,bookStyle(styles.book,top.id),styles.effect,reducedMotion)
     }
   }
   return {draw, effect}

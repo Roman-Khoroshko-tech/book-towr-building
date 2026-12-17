@@ -1,5 +1,6 @@
 import { rules } from './config.js'
 import { drawPreview } from './render.js'
+import { drawGarment } from './ruska.js'
 import { items, owns, wardrobe } from './storage.js'
 
 const paths = {
@@ -27,7 +28,14 @@ function hud(profile) {
     <path d="M13 22C10 20 2 14 2 8a6 6 0 0 1 11-3.3A6 6 0 0 1 24 8c0 6-8 12-11 14Z"/>
     <path class="shine" d="M5.5 8A2.5 2.5 0 0 1 8 5.5" fill="none" stroke="#fff5ee" stroke-linecap="round"/>
   </svg>`
-  return `<div class="hearts" role="img">${heart.repeat(rules.maxLosses)}</div>
+  return `<div class="hud">
+    <div class="hearts" role="img">${heart.repeat(rules.maxLosses)}</div>
+    <div class="stats">
+      <span>Рахунок<b data-stat="score"></b></span>
+      <span>Книжки<b data-stat="height"></b></span>
+      <span>Серія<b data-stat="streak"></b></span>
+    </div>
+  </div>
   ${profile.tutorial ? '<p class="hint">Торкнися поля, щоб скинути книжку</p>' : ''}`
 }
 
@@ -45,7 +53,7 @@ function settings({ profile }) {
     <div class="how">
       <h3>Як грати</h3>
       <p>Скидай книжку дотиком, кліком або пробілом. Опора має покривати хоча б половину книжки. Третя втрата завершує гру.</p>
-      <p>Якщо центр мас вийде за край опори, вежа впаде й гра закінчиться. Коли половина краю почервоніє, змісти наступну книжку трохи в інший бік.</p>
+      <p>Якщо вежа хилиться вліво, змісти наступну книжку трохи вправо, і навпаки. Завал вежі завершує гру навіть із трьома серцями.</p>
       <p>У серії ідеальних влучань кожне третє дає ще ${rules.bonusPoints} балів, а кожне п’яте зменшує хиткість.</p>
       <p>Кожна книжка у вежі дає монету для гардероба Руськи.</p>
     </div>${back}`
@@ -76,12 +84,15 @@ function results({ game, unlocks, record, newRecord, earned }) {
 }
 
 function card(profile, { kind, id, name, threshold }) {
-  const selected = profile.styles[kind] === id
+  const books = profile.styles.book
+  const selected = kind === 'book' ? books.includes(id) : profile.styles[kind] === id
   const locked = !owns(profile, kind, id)
   let label = selected ? `${icon('check')} Обрано` : 'Обрати'
+  if (kind === 'book' && !selected) label = 'Додати'
+  if (kind === 'book' && selected && books.length > 1) label = `${icon('check')} Прибрати`
   if (locked) label = `${icon('lock')} ${threshold} книжок`
   return `<button class="item" data-action="select" data-id="${id}"
-      aria-pressed="${selected}" ${locked ? 'disabled' : ''}>
+      aria-pressed="${selected}" ${locked || (kind === 'book' && selected && books.length === 1) ? 'disabled' : ''}>
     <canvas aria-hidden="true"></canvas>
     <strong>${name}</strong>
     <span>${label}</span>
@@ -90,11 +101,14 @@ function card(profile, { kind, id, name, threshold }) {
 
 function collection({ profile }, category) {
   return `<h2>Колекція</h2>
-    <p class="progress">Зібрано книжок за всі партії <b>${profile.total}</b></p>
+    <p class="progress">Складено книжок <b>${profile.total}</b></p>
     <div class="kinds">
       <button data-action="category" data-id="book" aria-pressed="${category === 'book'}">Книжки</button>
       <button data-action="category" data-id="hanger" aria-pressed="${category === 'hanger'}">Підвіси</button>
+      <button data-action="category" data-id="table" aria-pressed="${category === 'table'}">Столики</button>
+      <button data-action="category" data-id="effect" aria-pressed="${category === 'effect'}">Ефекти</button>
     </div>
+    ${category === 'book' ? '<p class="mix">Вибрані палітурки чергуються у вежі</p>' : ''}
     <div class="shelf">
       ${items.filter(item => item.kind === category).map(item => card(profile, item)).join('')}
     </div>
@@ -116,7 +130,10 @@ function fittingRoom({profile}, kind, id) {
       <h2>Гардероб</h2>
       <span class="balance" aria-live="polite">${coin} Монети <b>${profile.coins}</b></span>
     </div>
-    <canvas id="fitting" role="img" aria-label="Примірка. ${selected.name}"></canvas>
+    <div class="fitting-room">
+      <canvas id="fitting" role="img" aria-label="Примірка. ${selected.name}"></canvas>
+      ${id === 'none' ? '' : `<canvas id="detail" width="360" height="${kind === 'bag' ? 525 : 240}" aria-hidden="true"></canvas>`}
+    </div>
     <div class="kinds">
       ${Object.entries(categories).map(([key,label]) =>
         `<button data-action="category" data-id="${key}" aria-pressed="${key === kind}">${label}</button>`
@@ -139,7 +156,7 @@ function fittingRoom({profile}, kind, id) {
 const panels = { pause, settings, results, collection, wardrobe: fittingRoom }
 
 export function createUI(root, actions) {
-  let current, model, hint, hearts, trying
+  let current, model, hint, hearts, stats, trying
   let category = 'book'
 
   root.addEventListener('click', event => {
@@ -184,6 +201,7 @@ export function createUI(root, actions) {
     if (screen === 'play') {
       root.innerHTML = hud(model.profile)
       hearts = root.querySelector('.hearts')
+      stats = root.querySelectorAll('[data-stat]')
       hint = root.querySelector('.hint')
       update(model.game)
       return
@@ -200,7 +218,11 @@ export function createUI(root, actions) {
       ${panels[screen](model, category, trying)}
     </section></div>`
     root.querySelector('h2').id = 'panel-title'
-    if (screen === 'wardrobe') actions.refreshReader()
+    if (screen === 'wardrobe') {
+      actions.refreshReader()
+      const detail = root.querySelector('#detail')
+      if (detail) drawGarment(detail, category, trying)
+    }
     for (const preview of root.querySelectorAll('.item canvas')) {
       drawPreview(preview, category, preview.parentElement.dataset.id)
     }
@@ -213,6 +235,10 @@ export function createUI(root, actions) {
 
   function update(game) {
     if (current !== 'play') return
+    for (const stat of stats) {
+      const value = String(game[stat.dataset.stat])
+      if (stat.textContent !== value) stat.textContent = value
+    }
     const count = rules.maxLosses - game.losses
     const label = `Залишилося спроб: ${count}`
     if (hearts.getAttribute('aria-label') !== label) {

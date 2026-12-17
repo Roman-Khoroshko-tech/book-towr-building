@@ -2,7 +2,7 @@ import { createGame, drop, step } from './engine.js'
 import { createRenderer } from './render.js'
 import { createUI } from './ui.js'
 import { createAudio } from './audio.js'
-import { loadProfile, saveProfile, owns, finish, buy, equip } from './storage.js'
+import { loadProfile, saveProfile, owns, finish, buy, equip, selectStyle } from './storage.js'
 import { drawRuska } from './ruska.js'
 
 const byId = id => document.getElementById(id)
@@ -28,8 +28,7 @@ const ui = createUI(byId('ui'), {
     show('wardrobe')
   },
   select(kind, id) {
-    if (!Object.hasOwn(profile.styles, kind) || !owns(profile, kind, id)) return
-    profile.styles[kind] = id
+    if (!selectStyle(profile, kind, id)) return
     saveProfile(profile)
     show('collection')
   },

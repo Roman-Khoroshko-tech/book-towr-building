@@ -47,7 +47,9 @@ try {
     await action('home')
     await tap('#start')
     assert.ok(await visible('.hint'))
-    assert.equal(await page.locator('[data-action=pause], .readings, [data-stat]').count(), 0)
+    assert.equal(await page.locator('[data-action=pause], .readings').count(), 0)
+    const stats = () => page.locator('[data-stat]').allTextContents()
+    assert.deepEqual(await stats(), ['0','0','0'])
     const lives = await page.locator('.hearts').boundingBox()
     assert.ok(lives.x >= 0 && lives.x < 25 && lives.y >= 0 && lives.y < 25)
     assert.ok(lives.height > 20 && lives.x + lives.width < width / 2)
@@ -74,10 +76,14 @@ try {
       await advance(660)
     }
     assert.equal(await hearts(), 3)
+    assert.deepEqual(await stats(), ['130','5','5'])
     for (let loss = 1; loss <= 3; loss++) {
       await field()
       await advance(950)
-      if (loss < 3) assert.equal(await hearts(), 3 - loss)
+      if (loss < 3) {
+        assert.equal(await hearts(), 3 - loss)
+        assert.deepEqual(await stats(), ['130','5','0'])
+      }
     }
     assert.ok(await visible('.results'))
     const score = await text('.result div:first-child strong')
@@ -97,36 +103,64 @@ try {
       'Рекорд має залишатися поза заголовком')
     await tap('#collection')
     await tap('[data-id=antique]')
+    assert.equal(await page.locator('.item[aria-pressed=true]').count(), 2)
+    await tap('[data-id=classic]')
+    assert.ok(await page.isDisabled('[data-id=antique]'))
+    await tap('[data-id=classic]')
     await tap('[data-id=hanger]')
     assert.ok(await page.isDisabled('[data-id=robot]'))
     await action('home')
     await tap('#wardrobe')
     assert.equal(await text('.balance b'), '5')
+    await action('home')
+    // Окрема перевірка з накопиченим прогресом, доступним для покупок.
+    await page.evaluate(() => {
+      const key = 'book-tower:v3'
+      const data = JSON.parse(localStorage.getItem(key))
+      localStorage.setItem(key, JSON.stringify({...data,total: 1720}))
+    })
+    await page.reload()
+    await tap('#collection')
+    for (const [kind, id] of [['table','moon'],['effect','sakura']]) {
+      await tap('[data-id='+kind+']')
+      assert.equal(await page.locator('.item canvas').count(),4)
+      await tap('[data-id='+id+']')
+      assert.equal(await page.getAttribute('[data-id='+id+']','aria-pressed'), 'true')
+    }
+    await action('home')
+    await tap('#wardrobe')
     const fitting = () => page.locator('#fitting').evaluate(canvas => canvas.toDataURL())
     for (const [kind,id] of [['reading','forest'],['frames','cat'],['bag','moon'],['hat','cap']]) {
       await tap('[data-id='+kind+']')
       const before = await fitting()
       await tap('[data-id='+id+']')
       assert.notEqual(await fitting(), before)
+      assert.ok(await visible('#detail'))
     }
+    assert.equal(await page.locator('.garments button:last-child').getAttribute('data-id'), 'cap')
     await action('dress')
     assert.ok(await page.isDisabled('[data-action=dress]'))
-    assert.equal(await text('.balance b'), '0')
+    assert.equal(await text('.balance b'), '1480')
     await action('home')
     await page.reload()
     assert.equal(await text('#best'), score)
     await tap('#wardrobe')
     await tap('[data-id=hat]')
     assert.equal(await page.getAttribute('[data-id=cap]','aria-pressed'), 'true')
-    assert.equal(await text('.balance b'), '0')
+    assert.equal(await text('.balance b'), '1480')
     for (const id of ['none','cap']) {
       await tap('[data-id='+id+']')
       await action('dress')
-      assert.equal(await text('.balance b'), '0')
+      assert.equal(await text('.balance b'), '1480')
     }
     await action('home')
     await tap('#collection')
     assert.equal(await page.getAttribute('[data-id=antique]','aria-pressed'), 'true')
+    assert.equal(await page.getAttribute('[data-id=classic]','aria-pressed'), 'true')
+    for (const [kind,id] of [['table','moon'],['effect','sakura']]) {
+      await tap('[data-id='+kind+']')
+      assert.equal(await page.getAttribute('[data-id='+id+']','aria-pressed'), 'true')
+    }
     await action('home')
     await tap('#settings')
     assert.equal(await page.getAttribute('[data-action=sound]','aria-checked'), 'false')

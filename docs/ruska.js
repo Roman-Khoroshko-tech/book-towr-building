@@ -69,14 +69,26 @@ function glasses(ctx, style) {
 
 function hat(ctx, id) {
   if (id === 'cap') {
-    paint(ctx, 'M-35 -16 Q-37 -48 -4 -50 Q29 -50 34 -18 Q1 -29 -35 -16Z', '#3e79dc')
-    paint(ctx, 'M-33 -21 Q-32 -44 -10 -47 Q-20 -39 -19 -22Z', '#7faff7', null)
-    paint(ctx, 'M-4 -49 Q11 -43 10 -24 M-5 -49 Q-18 -43 -17 -21', null, '#24559b', 1)
+    paint(ctx, 'M-35 -16 Q-37 -48 -4 -50 Q29 -50 34 -18 Q1 -29 -35 -16Z', '#2154e3')
+    paint(ctx, 'M-33 -21 Q-32 -44 -10 -47 Q-20 -39 -21 -22Z', '#538aff', null)
+    paint(ctx, 'M1 -49 Q21 -46 20 -23 L33 -19 Q29 -46 1 -49', '#1239ad', null)
+    paint(ctx, 'M-4 -49 Q15 -46 18 -24 M-5 -49 Q-18 -43 -21 -21 M-4 -49 L-2 -24', null, '#183ea9', .8)
+    for (const x of [-24, 21]) {
+      oval(ctx, x, -35, 1.2, 1.4, '#6ca9f8')
+      oval(ctx, x, -35.4, 1, 1.1, '#0d3186')
+    }
     oval(ctx, -4, -50, 4.4, 2.1, ink)
     oval(ctx, -4, -50.5, 3.1, 1.3, '#94c3ff')
-    paint(ctx, 'M-36 -16 Q-4 -36 34 -19 Q37 -12 29 -12 Q14 -20 -16 -13 Q-46 -6 -36 -16Z', '#2554a5')
-    paint(ctx, 'M-35 -15 Q-7 -32 32 -19 Q28 -17 13 -20 Q-7 -22 -35 -15', '#6ca9f8', null)
-    paint(ctx, 'M-5 -41 L-3 -37 L2 -36 L-2 -33 L-1 -29 L-5 -31 L-9 -29 L-8 -33 L-12 -36 L-7 -37Z', '#ffea9a', null)
+    paint(ctx, 'M-36 -16 Q-4 -32 34 -19 Q37 -12 29 -12 Q14 -20 -16 -13 Q-46 -6 -36 -16Z', '#123390')
+    paint(ctx, 'M-36 -16 Q-7 -32 34 -19 Q34 -17 30 -16 Q9 -24 -25 -14 Q-36 -10 -36 -16Z', '#3267fb', null)
+    paint(ctx, 'M-32 -15 Q-5 -28 31 -18', null, '#73a9ff', .8)
+    ctx.save()
+    ctx.font = 'bold 7px Georgia,serif'
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#fffdf0'
+    ctx.fillText('I HATE', -1.5, -35)
+    ctx.fillText('READING', -1.5, -28, 32)
+    ctx.restore()
   } else if (id === 'beret') {
     paint(ctx, 'M6 -47 Q7 -54 10 -54 Q14 -54 11 -47Z', '#b5365a')
     paint(ctx, 'M-34 -19 C-54 -34 -21 -51 13 -49 C42 -46 41 -28 29 -24 Q5 -34 -34 -19Z', '#cb3c60')
@@ -85,13 +97,20 @@ function hat(ctx, id) {
     oval(ctx, 22, -30, 4, 4, '#ffdc7d')
     oval(ctx, 22, -30, 2.4, 2.4, '#fff3c1')
   } else if (id === 'beanie') {
-    paint(ctx, 'M-36 -17 Q-36 -53 1 -51 Q32 -50 35 -18Z', '#9774cc')
-    oval(ctx, -7, -53, 9.3, 9.3, ink)
-    oval(ctx, -7, -53, 8, 8, '#ffecf7')
-    oval(ctx, -9, -55, 5, 5, '#fff')
-    paint(ctx, 'M-32 -29 Q-3 -40 32 -30', null, '#e6c3fa', 4)
-    paint(ctx, 'M-33 -15 Q-39 -14 -37 -24 Q-4 -38 36 -24 Q39 -12 33 -14 Q1 -25 -33 -15Z', '#d3acfa')
-    paint(ctx, 'M-31 -21 l1 3 M-23 -24 l1 4 M-15 -26 l1 4 M-7 -27 v4 M1 -27 v4 M9 -27 v4 M17 -26 l-1 4 M25 -24 l-1 4 M32 -22 l-1 4', null, '#9d75c9', 1.8)
+    paint(ctx, 'M-36 -17 C-40 -41 -21 -58 -2 -56 C21 -55 37 -44 35 -18Z', '#c5b8a8')
+    paint(ctx, 'M-33 -30 Q-30 -46 -13 -51 Q-24 -44 -25 -31Z M-19 -34 Q-16 -51 -4 -54 Q-11 -49 -12 -35Z', '#eee4d6', null)
+    paint(ctx, 'M-30 -26 Q-28 -46 -12 -53 M-21 -29 Q-18 -47 -6 -54 M-11 -32 Q-9 -50 -2 -55 M0 -32 L1 -54 M10 -31 Q10 -47 6 -54 M20 -29 Q19 -47 11 -52 M30 -30 Q28 -43 20 -48', null, '#a09081', 1.6)
+    paint(ctx, 'M-34 -13 Q-40 -13 -37 -29 Q-3 -44 36 -30 Q40 -13 34 -14 Q0 -25 -34 -13Z', '#e1d6c7')
+    for (let x = -33; x <= 33; x += 5.5) {
+      ctx.save()
+      ctx.translate(x, -28 + x*x/205)
+      ctx.rotate(-x/200)
+      paint(ctx, 'M0 -6 L0 6', null, '#b1a292', 2.5)
+      paint(ctx, 'M2 -6 L2 6', null, '#fff5e9', 1.5)
+      ctx.restore()
+    }
+    paint(ctx, 'M-7 -34 H7 V-21 H-7Z', '#fff9eb', '#aa988a', .7)
+    paint(ctx, 'M-4 -28 H4 M-2 -26 H2', null, '#a08e82', .9)
   }
 }
 
@@ -125,35 +144,59 @@ function face(ctx, outfit, motion, time) {
 }
 
 const bags = {
-  flower: ['#ffefbd', '#cd8462'],
-  moon: ['#443c7d', '#9186ce'],
-  heart: ['#ff9fb2', '#b44965'],
+  flower: ['#a1203c', '#731935', '#e85c60'],
+  moon: ['#ffefcf', '#b08464', '#fffbed'],
+  heart: ['#4b235c', '#2e113c', '#753887'],
 }
 
-function shopper(ctx, id, motion) {
-  if (!bags[id]) return
-  const [fabric, seam] = bags[id]
+function arcText(ctx, text, radius, arc, bottom = false) {
+  const side = bottom ? 1 : -1
+  const step = arc / (text.length - 1)
   ctx.save()
-  ctx.translate(31, -22)
-  ctx.rotate(-.2 + motion * .05)
-  paint(ctx, 'M5 23 Q-9 -16 16 0 Q24 6 24 22', null, ink, 5)
-  paint(ctx, 'M5 23 Q-9 -16 16 0 Q24 6 24 22', null, seam, 2.6)
-  ctx.translate(15, 37)
-  paint(ctx, 'M-18 -16 Q0 -13 18 -16 L16 15 Q1 20 -15 16Z', fabric)
-  paint(ctx, 'M-16 -12 Q0 -9 16 -12 M-13 13 Q-1 16 14 12', null, seam, 1.3)
-  if (id === 'flower') {
-    for (let i = 0; i < 6; i++) {
-      ctx.rotate(Math.PI / 3)
-      oval(ctx, 0, 6, 3.5, 5, '#e37158')
-    }
-    oval(ctx, 0, 0, 4, 4, '#ffde6a')
-  } else if (id === 'heart') {
-    paint(ctx, 'M0 10 C-22 -4 -5 -13 0 -5 C7 -14 21 -3 0 10Z', '#be2c5e', null)
-    paint(ctx, 'M-7 -3 Q-6 -6 -4 -5', null, '#ffe1ed', 1.8)
-  } else {
-    paint(ctx, 'M2 -9 C-16 -9 -10 16 6 8 L11 3 Q-5 8 2 -9Z M7 -9 L8 -6 L11 -5 L8 -4 L7 0 L6 -4 L3 -5 L6 -6Z', '#ffe794', null)
+  ctx.rotate(side * arc / 2)
+  for (const letter of text) {
+    ctx.fillText(letter, 0, side * radius)
+    ctx.rotate(-side * step)
   }
   ctx.restore()
+}
+
+function shopper(ctx, id, worn = false) {
+  const [fabric, seam, light] = bags[id]
+  const handles = worn
+    ? 'M-12 -15 C-36 -50 -4 -52 7 -15 M-7 -15 C-32 -48 3 -46 12 -16'
+    : 'M-12 -15 C-13 -47 7 -52 7 -15 M-7 -15 C-6 -46 14 -47 12 -16'
+  paint(ctx, handles, null, ink, 4.6)
+  paint(ctx, handles, null, fabric, 3.1)
+  paint(ctx, handles, null, light, .7)
+  paint(ctx, 'M-21 -19 Q0 -17 21 -19 L19 15 Q18 21 7 21 L-13 20 Q-19 19 -20 12Z', fabric)
+  paint(ctx, 'M-18 -13 L-14 13 L-9 18 Q-18 18 -18 10Z M19 -12 Q15 16 10 19 Q16 18 17 15Z', seam, null)
+  paint(ctx, 'M-19 -16 Q0 -14 19 -16 M-16 16 Q0 20 16 16', null, light, .8)
+  ctx.textAlign = 'center'
+  ctx.fillStyle = '#fffbec'
+  if (id === 'flower') {
+    ctx.font = 'bold 4px Arial,sans-serif'
+    arcText(ctx, 'КНИЖКОВИЙ', 11.5, 2.42)
+    paint(ctx, 'M-13 -4 Q-6 -4 0 1 Q6 -4 13 -4 V6 Q6 5 0 9 Q-6 5 -13 6Z', '#ffbc68', null)
+    paint(ctx, 'M-10 -8 Q-5 -8 0 -3 Q5 -8 10 -8 V3 Q5 3 0 7 Q-5 3 -10 3Z', '#fffbec', fabric, .7)
+    paint(ctx, 'M0 -4 V7', null, fabric, .8)
+    ctx.fillStyle = '#fffbec'
+    ctx.font = 'bold 5px Georgia,serif'
+    ctx.fillText('КЛУБ', 0, 15)
+  } else if (id === 'moon') {
+    paint(ctx, 'M-13 -12 H13 V14 H-13Z', '#e12a34', null)
+    paint(ctx, 'M8 -5 A10 10 0 1 0 8 7 M-9 1 H4', null, '#fffcf1', 4.2)
+    paint(ctx, 'M7 1 Q11 1 14 -3 V7 Q11 3 7 3Z', '#fffcf1', null)
+  } else {
+    ctx.font = 'bold 3.85px Arial,sans-serif'
+    arcText(ctx, 'ЧИТАЮ ЗАРАДИ', 11, 2.56)
+    arcText(ctx, 'СЮЖЕТУ РОЗПУСТИ', 15.7, 2.94, true)
+    paint(ctx, 'M-14 1 Q-12 10 -5 13', null, '#ff587a', 1.1)
+    paint(ctx, 'M-8 6 Q-8 -9 1 -9 Q8 -9 8 7 Q0 12 -8 6Z', '#443492', null)
+    paint(ctx, 'M-6 -5 L0 -2 L7 -6 L5 3 L-1 7 L-7 3Z', '#e33879', null)
+    paint(ctx, 'M-7 -6 L0 -3 L7 -7 M0 -2 L-1 6', null, '#ffd7ee', 1.1)
+    paint(ctx, 'M-9 4 L-6 -3 L-3 0 L-5 0 L-6 6Z M9 4 L6 -3 L3 0 L5 0 L6 6Z', '#ffe8ff', null)
+  }
 }
 
 function seated(ctx) {
@@ -179,10 +222,10 @@ function seated(ctx) {
 }
 
 const books = {
-  rose: ['#c04269', '#7a2446', '#ffe19f'],
-  forest: ['#287865', '#135547', '#e2f9a0'],
-  stars: ['#57469a', '#30285b', '#fff1a8'],
-  ocean: ['#268bbb', '#234c8b', '#a3fff5'],
+  rose: ['#ff9cc6', '#381f3a', '#b81c55'],
+  forest: ['#201a2a', '#a01f38', '#ff384a'],
+  stars: ['#191926', '#805028', '#ffcf59'],
+  ocean: ['#152540', '#924137', '#ff9060'],
 }
 
 function book(ctx, id) {
@@ -191,20 +234,59 @@ function book(ctx, id) {
   paint(ctx, 'M-24 -19 Q-13 -21 0 -15 Q12 -21 24 -19', null, '#dfbb9c', .9)
   paint(ctx, 'M-27 -19 Q-14 -20 0 -14 Q14 -20 27 -19 L25 5 Q14 4 0 10 Q-14 4 -25 5Z', cover)
   paint(ctx, 'M-2 -14 L-2 9 Q0 11 2 9 L2 -14Z', binding, ink, .75)
-  paint(ctx, 'M-5 -12 Q-15 -16 -24 -16 L-22 2 Q-14 2 -5 6Z M5 -12 Q16 -16 24 -16 L22 2 Q14 2 5 6Z', null, gold, .75)
-  paint(ctx, 'M-2 -11 H2 M-2 -8 H2 M-2 4 H2 M-2 7 H2 M-17 -10 L-9 -8 M-16 -7 L-10 -5.5', null, gold, 1)
+  paint(ctx, 'M-2 -11 H2 M-2 -8 H2 M-2 4 H2 M-2 7 H2', null, gold, .8)
   paint(ctx, 'M8 6 L12 5 L12 16 L10 14 L8 17Z', gold, ink, .8)
   if (id === 'forest') {
-    paint(ctx, 'M14 -12 L8 -5 L11 -5 L7 1 L12 0 L12 2 L14 2 L14 -1 L19 -2 L16 -6 L19 -7Z', gold, null)
+    // У темряві ліворуч видно тільки посмішку й ніс.
+    paint(ctx, 'M-20 -8 Q-13 1 -6 -7 Q-13 5 -20 -8Z', '#fff4e7', null)
+    oval(ctx, -13, -8, 2.7, 2.5, gold)
+    paint(ctx, 'M13 -2 C9 0 16 3 11 6', null, '#e9c6d2', .7)
+    paint(ctx, 'M13 -4 C3 -7 7 -16 13 -16 C21 -16 22 -7 13 -4 L15 -2 L11 -2Z', '#d70d36', null)
+    oval(ctx, 12, -10.7, 4.9, 5.1, gold)
+    oval(ctx, 10.3, -12.3, 1.4, 2, '#fff7ef', .55)
   } else if (id === 'stars') {
-    paint(ctx, 'M14 -12 L15 -7 L20 -6 L15 -4 L13 1 L12 -4 L8 -5 L12 -7Z M9 -11 l1 -1 1 1 -1 1Z M17 0 l1 -1 1 1 -1 1Z', gold, null)
+    paint(ctx, 'M-6 -10 Q-18 -11 -21 -17 M-6 -7 Q-17 -8 -22 -13 M-6 -4 Q-17 -5 -22 -9 M-6 -1 Q-14 -2 -21 -5', null, '#e59331', 1.2)
+    paint(ctx, 'M13 -14 A8.2 8.2 0 1 0 13.01 -14Z', null, '#e59331', 1.1)
+    paint(ctx, 'M6 -15 L13 -8 L17 -16 L17 -10 L15 -7 Q17 -10 19 -8 L22 -7 L19 -6 Q17 -2 13 -2 L7 2 L10 -3 L7 -1 L10 -5 L6 -10 L10 -8Z', gold, null)
+    oval(ctx, 17.8, -7.3, .52, .52, '#191926')
+    paint(ctx, 'M6 -3 L23 -9 M20 -10 L23 -9 L21 -7', null, '#fff0a2', .9)
   } else if (id === 'ocean') {
-    paint(ctx, 'M7 -3 Q11 -13 18 -10 Q14 -8 15 -6 Q17 -3 20 -6 Q17 2 12 -4 Q10 -6 7 -3Z', gold, null)
-    paint(ctx, 'M8 0 Q11 -3 13 -1 Q15 1 19 -2', null, gold, .8)
+    oval(ctx, 13, -8, 7.6, 7.6, gold)
+    paint(ctx, 'M7 -12 L18 -10 L15 -9 L20 -7 L9 -8 L12 -10Z', '#d45a39', null)
+    paint(ctx, 'M3 0 L8 -5 L10 -4 L16 -7 L21 -4 L24 -5 V4 Q14 3 3 8Z M-24 3 L-24 -5 L-18 -1 L-15 -4 L-3 1 V8Z', '#b83d32', null)
+    paint(ctx, 'M5 1 H21 M9 1 Q10 -6 14 -5 Q18 -5 19 1Z', '#193150', '#98f2fc', .9)
+    paint(ctx, 'M14 -5 V1 M10 -2 H18 M-17 -12 H-12 M-14.5 -14 V-9 M-9 -9 H-8 M-8 -14 H-7 M21 -15 H22', null, '#e1fcff', .9)
   } else {
-    paint(ctx, 'M10 -10 Q9 -7 13 -6 Q18 -6 17 -12 Q13 -9 10 -10Z M13 -4 Q16 -7 19 -6 Q17 -3 13 -3 Q10 -2 8 -5 Q11 -6 13 -4', gold, null)
-    paint(ctx, 'M14 -7 Q12 -4 13 1', null, gold, 1)
+    paint(ctx, 'M-19 -12 L-13 -8 L-7 -10 L-8 -3 L-13 -6 L-18 -5Z M-13 -6 L-17 1 L-13 -1 L-10 3Z', '#28172d', null)
+    oval(ctx, -13, -7, 1.9, 1.9, gold)
+    oval(ctx, 10.5, -10.3, 2.3, 6.3, '#211625', -.4)
+    oval(ctx, 16.3, -11, 2.2, 6.8, '#211625', .3)
+    oval(ctx, 13, -3.5, 6.5, 5.9, '#211625')
+    oval(ctx, 10.7, -4.5, 1, 1.1, '#ffc6de')
+    oval(ctx, 15.4, -4.5, 1, 1.1, '#ffc6de')
+    paint(ctx, 'M12 -2 H14 L13 -1Z', '#fff5ec', null)
   }
+}
+
+// Предмет крупним планом. Малюнок той самий, що й під час примірки.
+export function drawGarment(canvas, kind, id) {
+  const ctx = canvas.getContext('2d')
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  if (id === 'none') return
+  ctx.save()
+  ctx.lineJoin = ctx.lineCap = 'round'
+  const [width, height, offset] = {
+    reading: [60, 44, 3], frames: [67, 34, -4], hat: [85, 52, 34], bag: [48, 70, 10],
+  }[kind]
+  const scale = Math.min(canvas.width / width, canvas.height / height)
+  ctx.translate(canvas.width / 2, canvas.height / 2)
+  ctx.scale(scale, scale)
+  ctx.translate(0, offset)
+  if (kind === 'reading') book(ctx, id)
+  if (kind === 'frames') glasses(ctx, id)
+  if (kind === 'hat') hat(ctx, id)
+  if (kind === 'bag') shopper(ctx, id)
+  ctx.restore()
 }
 
 function reading(ctx, id, motion) {
@@ -245,7 +327,13 @@ export function drawRuska(canvas, outfit = {}, seconds = 0, reducedMotion = fals
   ctx.translate(0, 32)
   oval(ctx, 0, 48, 46 + motion * 3, 5.5, '#100d2155')
   ctx.translate(bags[outfit.bag] ? -10 : 0, 4.5 * motion)
-  shopper(ctx, outfit.bag, Math.sin(t * 1.8 - .6))
+  if (bags[outfit.bag]) {
+    ctx.save()
+    ctx.translate(52, 14)
+    ctx.rotate(-.29 + Math.sin(t * 1.8 - .6) * .05)
+    shopper(ctx, outfit.bag, true)
+    ctx.restore()
+  }
   seated(ctx)
   face(ctx, outfit, motion, t)
   reading(ctx, outfit.reading, motion)

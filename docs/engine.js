@@ -39,7 +39,7 @@ export function createGame({ seed = Math.floor(Math.random() * 2 ** 32) } = {}) 
   const game = {
     randomState: seed, phase: 'swing', time: 0, phaseTime: 0,
     score: 0, height: 0, streak: 0, losses: 0, wobble: 0, location: 0,
-    previousWobble: 0, balance: 0, collapse: null,
+    previousWobble: 0, collapse: null,
     base: { x: 0, y: -rules.baseHeight, w: rules.baseWidth, h: rules.baseHeight },
     stack: [], active: null, events: [], cameraX: 0, fallProgress: 0,
   }
@@ -113,10 +113,8 @@ function move(game) {
 // Усі книжки однакової маси. Одним проходом згори вниз знаходимо
 // центр мас над кожною опорою. Хитання не змінює геометрії кладки.
 function checkBalance(game) {
-  const topX = support(game).restX
   let sumX = 0
   let overload = 1
-  game.balance = 0
   for (let i = game.height - 1; i >= 0; i--) {
     sumX += game.stack[i].restX
     const below = game.stack[i - 1] ?? game.base
@@ -129,13 +127,7 @@ function checkBalance(game) {
       overload = Math.abs(ratio)
       game.collapse = { index: i, direction: Math.sign(ratio) }
     }
-    // Підсвічуємо ризик наступної посадки по центру верхівки.
-    // На вигині вона може розвантажити один стик і переважити інший.
-    const nextCenter = (sumX + topX) / (count + 1)
-    const risk = displacement(nextCenter, x) / half
-    if (Math.abs(risk) > Math.abs(game.balance)) game.balance = risk
   }
-  if (game.collapse) game.balance = game.collapse.direction * overload
 }
 
 function resolve(game) {

@@ -1,35 +1,42 @@
-const KEY = 'book-tower:v2';
-const LEGACY_KEY = 'book-tower:v1';
+const KEY = 'book-tower:v3';
 
 // Пороги рахують усі вдалі посадки в завершених партіях.
 export const items = [
   { kind: 'book', id: 'classic', name: 'Класика', threshold: 0 },
   { kind: 'book', id: 'antique', name: 'Стародрук', threshold: 5 },
-  { kind: 'book', id: 'fantasy', name: 'Чари', threshold: 25 },
-  { kind: 'book', id: 'noir', name: 'Нуар', threshold: 65 },
+  { kind: 'book', id: 'fantasy', name: 'Чари', threshold: 180, old: 25 },
+  { kind: 'book', id: 'noir', name: 'Нуар', threshold: 710, old: 65 },
   { kind: 'hanger', id: 'rope', name: 'Мотузка', threshold: 0 },
-  { kind: 'hanger', id: 'ribbon', name: 'Стрічка', threshold: 10 },
-  { kind: 'hanger', id: 'robot', name: 'Роборука', threshold: 40 },
-  { kind: 'hanger', id: 'web', name: 'Павутинка', threshold: 90 },
+  { kind: 'hanger', id: 'ribbon', name: 'Стрічка', threshold: 30, old: 10 },
+  { kind: 'hanger', id: 'robot', name: 'Роборука', threshold: 260, old: 40 },
+  { kind: 'hanger', id: 'web', name: 'Павутинка', threshold: 960, old: 90 },
+  { kind: 'table', id: 'wood', name: 'Дубовий', threshold: 0 },
+  { kind: 'table', id: 'marble', name: 'Мармуровий', threshold: 65 },
+  { kind: 'table', id: 'mushroom', name: 'Грибочок', threshold: 375 },
+  { kind: 'table', id: 'moon', name: 'Місячний', threshold: 1250 },
+  { kind: 'effect', id: 'sparkles', name: 'Іскри', threshold: 0 },
+  { kind: 'effect', id: 'leaves', name: 'Листочки', threshold: 110 },
+  { kind: 'effect', id: 'snow', name: 'Сніжинки', threshold: 530 },
+  { kind: 'effect', id: 'sakura', name: 'Цвіт сакури', threshold: 1550 },
 ];
 
 export const wardrobe = [
-  { kind: 'reading', id: 'rose', name: 'Троянда', price: 0 },
-  { kind: 'reading', id: 'forest', name: 'Лісові казки', price: 5 },
-  { kind: 'reading', id: 'stars', name: 'Зоряний атлас', price: 10 },
-  { kind: 'reading', id: 'ocean', name: 'За океаном', price: 15 },
+  { kind: 'reading', id: 'rose', name: 'Вухаті подруги', price: 0 },
+  { kind: 'reading', id: 'forest', name: 'Клоун у зливі', price: 50, old: 5 },
+  { kind: 'reading', id: 'stars', name: 'Вогняна арена', price: 140, old: 10 },
+  { kind: 'reading', id: 'ocean', name: 'Марсіанський форпост', price: 240, old: 15 },
   { kind: 'frames', id: 'pink', name: 'Рожева оправа', price: 0 },
-  { kind: 'frames', id: 'blue', name: 'Синя оправа', price: 5 },
-  { kind: 'frames', id: 'round', name: 'Круглі окуляри', price: 10 },
-  { kind: 'frames', id: 'cat', name: 'Котяче око', price: 15 },
+  { kind: 'frames', id: 'blue', name: 'Синя оправа', price: 50, old: 5 },
+  { kind: 'frames', id: 'round', name: 'Круглі окуляри', price: 140, old: 10 },
+  { kind: 'frames', id: 'cat', name: 'Фіолетова оправа', price: 240, old: 15 },
   { kind: 'hat', id: 'none', name: 'Без головного убору', price: 0 },
-  { kind: 'hat', id: 'cap', name: 'Синя кепка', price: 5 },
-  { kind: 'hat', id: 'beret', name: 'Берет', price: 10 },
-  { kind: 'hat', id: 'beanie', name: 'Шапочка', price: 15 },
+  { kind: 'hat', id: 'beret', name: 'Берет', price: 50, old: 10 },
+  { kind: 'hat', id: 'beanie', name: 'В’язана шапка', price: 140, old: 15 },
+  { kind: 'hat', id: 'cap', name: 'Синя кепка', price: 240, old: 5 },
   { kind: 'bag', id: 'none', name: 'Без шопера', price: 0 },
-  { kind: 'bag', id: 'flower', name: 'Квітка', price: 5 },
-  { kind: 'bag', id: 'moon', name: 'Місяць', price: 10 },
-  { kind: 'bag', id: 'heart', name: 'Серце', price: 15 },
+  { kind: 'bag', id: 'flower', name: 'Книжковий клуб', price: 50, old: 5 },
+  { kind: 'bag', id: 'moon', name: 'Тут є книжки', price: 140, old: 10 },
+  { kind: 'bag', id: 'heart', name: 'Заради сюжету', price: 240, old: 15 },
 ];
 
 function garment(kind, id) {
@@ -40,8 +47,22 @@ export function owns(profile, kind, id) {
   const item = garment(kind, id);
   if (item) return item.price === 0 || profile.purchased.includes(`${kind}:${id}`);
   return items.some(item =>
-    item.kind === kind && item.id === id && item.threshold <= profile.total
+    item.kind === kind && item.id === id &&
+    (item.threshold <= profile.total || item.old <= profile.legacyTotal)
   );
+}
+
+export function selectStyle(profile, kind, id) {
+  if (!Object.hasOwn(profile.styles, kind) || !owns(profile, kind, id)) return false;
+  if (kind === 'book') {
+    const books = profile.styles.book;
+    if (!books.includes(id)) books.push(id);
+    else if (books.length > 1) books.splice(books.indexOf(id), 1);
+    else return false;
+  } else {
+    profile.styles[kind] = id;
+  }
+  return true;
 }
 
 export function equip(profile, kind, id) {
@@ -71,32 +92,51 @@ function count(value) {
 export function loadProfile() {
   let data;
   try {
-    const current = localStorage.getItem(KEY);
-    data = JSON.parse(current ?? localStorage.getItem(LEGACY_KEY));
-    if (data?.version !== (current === null ? 1 : 2)) data = {};
+    data = {};
+    for (const version of [3, 2, 1]) {
+      const stored = localStorage.getItem(`book-tower:v${version}`);
+      if (stored === null) continue;
+      const parsed = JSON.parse(stored);
+      if (parsed?.version === version) data = parsed;
+      break;
+    }
   } catch {
     // Пошкоджений запис або заборонений доступ до сховища.
     data = {};
   }
 
   const profile = {
-    version: 2,
+    version: 3,
     sound: data.sound !== false,
     tutorial: data.tutorial !== false,
     total: count(data.total),
     coins: count(data.total),
     purchased: [],
+    legacyTotal: Math.min(count(data.total), count(data.version === 3 ? data.legacyTotal : data.total)),
+    legacyPurchases: [],
     outfit: { reading: 'rose', frames: 'pink', hat: 'none', bag: 'none' },
     record: count(data.version === 1 ? data.records?.endless : data.record),
-    styles: { book: 'classic', hanger: 'rope' },
+    styles: { book: ['classic'], hanger: 'rope', table: 'wood', effect: 'sparkles' },
   };
-  for (const kind of Object.keys(profile.styles)) {
-    const id = data.styles?.[kind];
-    if (owns(profile, kind, id)) profile.styles[kind] = id;
+  const saved = data.styles?.book;
+  const books = Array.isArray(saved) ? saved : [saved];
+  const valid = [...new Set(books.filter(id => owns(profile, 'book', id)))];
+  if (valid.length) profile.styles.book = valid;
+  for (const kind of ['hanger', 'table', 'effect']) {
+    selectStyle(profile, kind, data.styles?.[kind]);
   }
-  // Кожна складена книжка вже врахована в total, зокрема у старих збереженнях.
-  // Віднімаємо лише дійсні покупки. Дублі й підроблений баланс ігноруємо.
-  if (data.version === 2) {
+  // Відновлюємо витрати за цінами на момент покупки. Нові монети
+  // не можна витратити заднім числом за старими цінами.
+  if (data.version >= 2) {
+    const legacy = data.version === 2 ? data.purchased : data.legacyPurchases;
+    if (Array.isArray(legacy)) {
+      profile.coins = profile.legacyTotal;
+      for (const key of legacy) {
+        const item = wardrobe.find(entry => `${entry.kind}:${entry.id}` === key);
+        if (item?.old && purchase(profile, { ...item, price: item.old })) profile.legacyPurchases.push(key);
+      }
+      profile.coins += profile.total - profile.legacyTotal;
+    }
     if (Array.isArray(data.purchased)) {
       for (const key of data.purchased) {
         const item = wardrobe.find(entry => `${entry.kind}:${entry.id}` === key);
@@ -129,6 +169,7 @@ export function finish(profile, { score, height }) {
   const earned = Math.min(Number.MAX_SAFE_INTEGER - before, count(height));
   profile.total += earned;
   profile.coins += earned;
-  const unlocks = items.filter(({ threshold }) => before < threshold && threshold <= profile.total);
+  const unlocks = items.filter(({ threshold, old }) =>
+    !(old <= profile.legacyTotal) && before < threshold && threshold <= profile.total);
   return { unlocks, record, newRecord: record > previous, earned };
 }

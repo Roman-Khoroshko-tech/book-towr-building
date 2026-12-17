@@ -246,7 +246,6 @@ test('Три однакові зміщення завалюють вежу в б
     step(game, 2)
     assert.deepEqual(game.events.slice(-2).map(e => e.type), ['collapse', 'over'])
     const restart = createGame(fixed)
-    assert.equal(restart.balance, 0)
     assert.equal(restart.collapse, null)
   }
 })
@@ -256,22 +255,20 @@ test('Зустрічна посадка рятує вежу, промах не �
     const game = createGame(fixed)
     playTurn(game, direction * 36)
     playTurn(game, direction * 36)
-    const risk = game.balance
-    assert.ok(direction * risk > rules.balanceWarning)
+    const tower = game.stack.map(b => b.restX)
     playTurn(game, 100)
-    assert.equal(game.balance, risk)
+    assert.deepEqual(game.stack.map(b => b.restX), tower)
     playTurn(game, -direction * 36)
-    assert.ok(Math.abs(game.balance) < rules.balanceWarning)
+    assert.ok(Math.abs(support(game).restX) < Math.abs(tower.at(-1)))
     assert.equal(game.phase, 'swing')
     assert.equal(game.collapse, null)
   }
 })
 
-test('На вигині підказка враховує вагу наступної книжки на протилежному боці', () => {
+test('На вигині додаткова вага може переважити протилежний бік', () => {
   for (const direction of [-1, 1]) {
     const game = createGame(fixed)
     for (const dx of [45, 45, -25, -40]) playTurn(game, dx * direction)
-    assert.ok(game.balance * direction < -rules.balanceWarning)
     const unsafe = structuredClone(game)
     playTurn(unsafe, -15 * direction)
     assert.deepEqual(unsafe.collapse, { index: 2, direction: -direction })
