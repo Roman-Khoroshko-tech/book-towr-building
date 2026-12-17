@@ -21,10 +21,11 @@ export const items = [
 ];
 
 export const wardrobe = [
-  { kind: 'reading', id: 'rose', name: 'Вухаті подруги', price: 0 },
-  { kind: 'reading', id: 'forest', name: 'Клоун у зливі', price: 50, old: 5 },
-  { kind: 'reading', id: 'stars', name: 'Вогняна арена', price: 140, old: 10 },
-  { kind: 'reading', id: 'ocean', name: 'Марсіанський форпост', price: 240, old: 15 },
+  // Ці ідентифікатори зберігаються у профілях разом із покупками.
+  { kind: 'reading', id: 'rose', name: 'Детектив про зниклу дівчину', price: 0 },
+  { kind: 'reading', id: 'forest', name: 'Жахастик про клоуна', price: 50, old: 5 },
+  { kind: 'reading', id: 'stars', name: 'Фантастика про постапокаліпсис', price: 140, old: 10 },
+  { kind: 'reading', id: 'ocean', name: 'Фентезі про острів, де не старіють', price: 240, old: 15 },
   { kind: 'frames', id: 'pink', name: 'Рожева оправа', price: 0 },
   { kind: 'frames', id: 'blue', name: 'Синя оправа', price: 50, old: 5 },
   { kind: 'frames', id: 'round', name: 'Круглі окуляри', price: 140, old: 10 },

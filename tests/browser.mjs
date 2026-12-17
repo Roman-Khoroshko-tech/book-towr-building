@@ -40,6 +40,17 @@ try {
     assert.equal(await page.getAttribute('[data-action=sound]','aria-checked'), 'false')
     await action('home')
     await tap('#wardrobe')
+    const covers = new Set()
+    for (const [id, genre] of [['rose','Детектив'], ['forest','Жахастик'], ['stars','Фантастика'], ['ocean','Фентезі']]) {
+      const selector = '[data-id='+id+']'
+      await tap(selector)
+      assert.ok((await text(selector)).trim().startsWith(genre + ' про '))
+      assert.ok((await page.getAttribute('#fitting', 'aria-label')).includes(genre))
+      covers.add(await page.locator('#detail').evaluate(canvas => canvas.toDataURL()))
+      assert.ok(await page.locator('.veil').evaluate(el => el.scrollHeight <= el.clientHeight),
+        'Усі книжки та кнопки мають уміщатися без прокручування')
+    }
+    assert.equal(covers.size, 4)
     await tap('[data-id=hat]')
     await tap('[data-id=cap]')
     assert.ok(await page.isDisabled('[data-action=dress]'))

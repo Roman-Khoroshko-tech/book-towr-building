@@ -222,10 +222,10 @@ function seated(ctx) {
 }
 
 const books = {
-  rose: ['#ff9cc6', '#381f3a', '#b81c55'],
+  rose: ['#f2bb4e', '#3b2933', '#bf2542'],
   forest: ['#201a2a', '#a01f38', '#ff384a'],
   stars: ['#191926', '#805028', '#ffcf59'],
-  ocean: ['#152540', '#924137', '#ff9060'],
+  ocean: ['#14363c', '#0a202a', '#9ee7bd'],
 }
 
 function book(ctx, id) {
@@ -251,20 +251,27 @@ function book(ctx, id) {
     oval(ctx, 17.8, -7.3, .52, .52, '#191926')
     paint(ctx, 'M6 -3 L23 -9 M20 -10 L23 -9 L21 -7', null, '#fff0a2', .9)
   } else if (id === 'ocean') {
-    oval(ctx, 13, -8, 7.6, 7.6, gold)
-    paint(ctx, 'M7 -12 L18 -10 L15 -9 L20 -7 L9 -8 L12 -10Z', '#d45a39', null)
-    paint(ctx, 'M3 0 L8 -5 L10 -4 L16 -7 L21 -4 L24 -5 V4 Q14 3 3 8Z M-24 3 L-24 -5 L-18 -1 L-15 -4 L-3 1 V8Z', '#b83d32', null)
-    paint(ctx, 'M5 1 H21 M9 1 Q10 -6 14 -5 Q18 -5 19 1Z', '#193150', '#98f2fc', .9)
-    paint(ctx, 'M14 -5 V1 M10 -2 H18 M-17 -12 H-12 M-14.5 -14 V-9 M-9 -9 H-8 M-8 -14 H-7 M21 -15 H22', null, '#e1fcff', .9)
+    // Перо і силует острова в місячному сяйві.
+    paint(ctx, 'M-18 0 Q-22 -11 -7 -14 L-9 -9 L-13 -7 L-10 -7 Q-12 -2 -18 0Z', '#69c49d', null)
+    paint(ctx, 'M-20 2 Q-15 -6 -9 -12', null, '#fff2af', .9)
+    oval(ctx, 14, -8, 8, 8, '#357c76')
+    oval(ctx, 14, -8, 6.7, 6.7, '#fef3bd')
+    paint(ctx, 'M4 0 L9 -5 L11 -4 L15 -9 L18 -6 L19 -7 L24 -2 L22 0Z', '#468e7d', null)
+    paint(ctx, 'M4 1 L8 -2 L10 -3 L9 -3 L11 -8 L13 -3 L12 -3 L13 -2 L16 -4 L18 -11 L20 -6 L19 -6 L21 -2 L24 0Z', '#091e2b', null)
+    paint(ctx, 'M5 1 H21 M11 3 H17 M12 5 H14', null, gold, .8)
+    for (const [x,y] of [[-21,-13],[-8,-3],[-16,-15],[6,-10],[22,-14]]) oval(ctx,x,y,.65,.65,'#fff6c2')
   } else {
-    paint(ctx, 'M-19 -12 L-13 -8 L-7 -10 L-8 -3 L-13 -6 L-18 -5Z M-13 -6 L-17 1 L-13 -1 L-10 3Z', '#28172d', null)
-    oval(ctx, -13, -7, 1.9, 1.9, gold)
-    oval(ctx, 10.5, -10.3, 2.3, 6.3, '#211625', -.4)
-    oval(ctx, 16.3, -11, 2.2, 6.8, '#211625', .3)
-    oval(ctx, 13, -3.5, 6.5, 5.9, '#211625')
-    oval(ctx, 10.7, -4.5, 1, 1.1, '#ffc6de')
-    oval(ctx, 15.4, -4.5, 1, 1.1, '#ffc6de')
-    paint(ctx, 'M12 -2 H14 L13 -1Z', '#fff5ec', null)
+    // Засушена квітка в рамці й чорнильний дракон.
+    paint(ctx, 'M-21 -15 L-6 -12 L-7 4 L-22 1Z', '#fff0be', binding, 1)
+    paint(ctx, 'M-13 1 Q-12 -3 -15 -9 M-13 -2 Q-18 -2 -18 -6 Q-14 -6 -13 -2 M-13 -3 Q-12 -7 -9 -7 Q-9 -4 -13 -3', binding, binding, .65)
+    for (let i = 0; i < 5; i++) {
+      const a = i * Math.PI * .4
+      oval(ctx, -15 + 2*Math.cos(a), -9 + 2*Math.sin(a), 2, 1.35, gold, a)
+    }
+    oval(ctx,-15,-9,1.2,1.2,binding)
+    paint(ctx, 'M6 4 C13 5 23 0 17 -5 Q13 -9 16 -11 L22 -10 L21 -13 L18 -14 L20 -17 L15 -15 L11 -16 L12 -12 Q8 -9 13 -5 Q20 1 6 4Z', '#211d29', null)
+    paint(ctx, 'M14 -3 Q8 -6 6 0 L5 -13 Q9 -12 11 -7 L8 -9Z M12 -8 L8 -12 L12 -11Z', '#211d29', null)
+    oval(ctx, 17.2, -13, .8, .65, '#ffe692')
   }
 }
 
